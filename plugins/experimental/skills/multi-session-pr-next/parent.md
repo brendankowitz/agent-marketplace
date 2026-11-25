@@ -89,7 +89,7 @@ not a late recruit's starting commit or the current integration head.
    from silence.
 2. Create the ledger at `./agent-working/multi-session-<N>/ledger.md` in your
    worktree, and write `*` to `./agent-working/.gitignore`. Its first line is
-   `Protocol: <abs path of SKILL.md> and <abs path of parent.md>. After a compaction, or if unsure you hold both in full, read both by range until their last lines, "End of SKILL.md." and "End of parent protocol.", then this whole ledger, before acting. Replying to the human counts as acting; you have not finished until both last lines have appeared in your reads.`,
+   `Protocol: <abs path of SKILL.md> and <abs path of parent.md>. After a compaction, or if unsure you hold both in full, read both by range until their last lines, "End of SKILL.md." and "End of parent protocol.", then this whole ledger, before any reply or dispatch, even a status answer; this ledger alone is not enough.`,
    with both absolute paths filled in. The ledger holds:
    - the delivery contract (`mode | outcome | repository | target | boundaries |
      completion evidence`) and `criterion | owning PR | observable check |
