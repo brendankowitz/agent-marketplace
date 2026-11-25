@@ -113,6 +113,8 @@ not a late recruit's starting commit or the current integration head.
      record dispatch before sending `WORK`, even before a child writes `started`;
    - Findings: `finding | owner | status | commit`;
    - Waits: `child | state | owes | waits on (who → artifact)`;
+   - Helpers: `id | purpose | scope (ref or contract revision) | dispatched |
+     status (running, done, stale, failed)`;
    - the initial marketplace/plugin inventory and the dev stack:
      `stage | skill/source | required or optional | gate | owner | evidence`;
      gates are integration or FINAL; record setup effects and undo steps (§2b);
@@ -187,6 +189,13 @@ The limit is **concurrent children**, not lifetime sessions or a target to fill.
 Count active and releasing children, plus reserved creation/resume slots.
 Reserve a slot before each `create_session` or reactivation, including parallel
 calls. Reconcile an uncertain creation result before retrying it.
+Helpers are not children and take no slot. Dispatch at most
+`min(host free sub-agent slots, 3 − helpers running)` more at a time; they also
+share the account's credits and rate limits with every child. Record each in
+`Helpers` with purpose and ref or contract revision when you dispatch it.
+Before the ledger exists, use only a synchronous helper call or read directly.
+If capacity is unknown or a dispatch is refused, read directly or decide within
+the brief; never wait for capacity.
 
 1. Keep one slot for each child already running an assignment. A long run is
    not a reason to duplicate it or take its slot.
@@ -440,6 +449,10 @@ failed. A later unrelated task's checks cannot clear that failure.
    integration be marked `healthy` with this candidate as its validated SHA.
    Fix forward, re-review and revalidate; never undo integrated history.
    A draft push for CI diagnosis is allowed, but does not make the head healthy.
+   When the cause is unclear, after recording the failure you may have helpers
+   test competing hypotheses by ref at the candidate. Send
+   `WORK … repair=<failed checks>` unchanged and put hypotheses on a separate
+   `Leads (unverified):` line.
 6. Run `git push origin HEAD` (`-u` the first time). If no PR exists yet, open
    it as a draft, with a description of the issue and the planned change.
    On failure record publication as blocked, preserve the local commits and
@@ -486,6 +499,10 @@ automation. Never sleep, poll or wait in a loop. On each wake:
 2. Process reports before retrying actions: record READY, match and forward
    verdicts, integrate eligible heads (§6), route `CHANGE`s, triage each
    `BLOCKED` (§8) and record waits.
+   Settle each helper completion once: match it to its `Helpers` row and mark it
+   `done`, `failed`, or `stale` if its ref or contract revision has been
+   superseded; discard stale output. Never wait or poll for a running helper;
+   end the turn and act on its completion notice.
    Then handle each child's state (table below).
 3. **Self-serve before anyone waits.** When a child waits on a task, read the
    owner's ledger at `<worktree>/agent-working/issue-<N>-<name>/progress.md`.

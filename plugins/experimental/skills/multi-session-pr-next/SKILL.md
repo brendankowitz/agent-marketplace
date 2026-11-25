@@ -64,6 +64,11 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
   branch and opens the final handoff PR; component authors publish only their
   own PRs.
 - It owns full validation, the ledger and tie-breaks.
+- It may use **helpers**: optional, read-only sub-agents in its own session for
+  survey, diagnosis or design critique. A helper edits nothing, changes no git
+  state, posts nothing, creates no session and runs no tests. Its output is an
+  untrusted lead for the parent's own decision (§1), never a review verdict,
+  FINAL participation, acceptance evidence or a decided fix.
 
 **Children** are the sessions the parent creates.
 - They implement their owned tasks, review partner commits and run their own
