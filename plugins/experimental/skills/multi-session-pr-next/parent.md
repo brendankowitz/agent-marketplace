@@ -122,8 +122,9 @@ not a late recruit's starting commit or the current integration head.
    - staffing: `running slots | held slots | ready slots | limit | target | action/reason`.
 
    After a context compaction, or if unsure you hold both protocol files in
-   full, read `SKILL.md` and this file by range to their ends, then the ledger,
-   before anything else.
+   full, read `SKILL.md` and this file by range until their last lines,
+   `End of SKILL.md.` and `End of parent protocol.`, then the ledger, before
+   anything else.
 3. **Plan.**
    - Define non-overlapping ownership areas by file or project. Assign an
      author when an area has runnable work; leave blocked work in the backlog.
