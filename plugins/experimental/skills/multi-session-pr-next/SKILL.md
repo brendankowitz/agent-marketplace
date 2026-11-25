@@ -144,7 +144,7 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
   unblocked parts of your current assignment.
 - **Sync to the assigned SHA.** Never merge or cherry-pick a partner's branch.
   Sync before starting a task, or when the parent explicitly reissues a task
-  paused with `WAITING`; never while its work is still running. For a paused
+    paused with `WAITING` or `BLOCKED`; never while its work is still running. For a paused
   task, first checkpoint its unblocked owned changes in an immutable commit
   and verify `git status --porcelain` is empty. A checkpoint is not READY.
   If a clean checkpoint is not possible, report `BLOCKED`; never discard work.
@@ -281,7 +281,7 @@ historical evidence, never completion of newer work.
 | `VERDICT …` | The reviewer's verdict, forwarded verbatim to the author. |
 | `INTEGRATED <sha> tasks=<#s>` | This exact SHA is validated and published. Sync to this SHA at the next task boundary, not the moving branch tip; a paused task still awaits its scheduled continuation. |
 | `UNBLOCKED <task#>` | The dependency is satisfied. This is informational: await scheduled `WORK` or `RESUME`, which authorizes a clean continuation sync for a paused task (§3). |
-| `CHANGE …`, `DECISION …` | A routed request, or a relay from the human. |
+| `CHANGE …`, `DECISION …` | A routed request, a parent decision, or a relay from the human. |
 | `PUBLISH <pr> <sha>` | Project scope only (§3c); publish only the approved head. |
 | `FINAL <pr> <base>...<F> rerun=<tests>` | Review this whole PR and run these tests, not the scope or tests from another assignment. |
 | `DONE <pr>` | Close only this PR's obligations; other PR assignments and session lifecycle are unchanged. |
