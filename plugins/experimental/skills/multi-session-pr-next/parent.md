@@ -492,8 +492,8 @@ review and validation (§10).
 
 ## 7. Parent loop
 
-You are woken by child messages, idle notifications, the human and the check-in
-automation. Never sleep, poll or wait in a loop. On each wake:
+You are woken by child messages, idle notifications, helper completion notices,
+the human and the check-in automation. Never sleep, poll or wait in a loop. On each wake:
 
 1. Re-read the ledger and run `get_sessions_status`.
 2. Process reports before retrying actions: record READY, match and forward
@@ -502,7 +502,8 @@ automation. Never sleep, poll or wait in a loop. On each wake:
    Settle each helper completion once: match it to its `Helpers` row and mark it
    `done`, `failed`, or `stale` if its ref or contract revision has been
    superseded; discard stale output. Never wait or poll for a running helper;
-   end the turn and act on its completion notice.
+   finish the rest of this wake, then end the turn and act on its completion
+   notice at a later wake.
    Then handle each child's state (table below).
 3. **Self-serve before anyone waits.** When a child waits on a task, read the
    owner's ledger at `<worktree>/agent-working/issue-<N>-<name>/progress.md`.
