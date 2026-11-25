@@ -243,6 +243,10 @@ plugins.
 opens a draft PR with `create_pull_request` and replies with its PR key, URL and
 verified remote head. A failed push or PR creation is a blocked publication, not
 a receipt. It pushes nothing else.
+When `PUBLISH` says `create the draft only; do not push again`, the author
+pushes nothing: it verifies with `git ls-remote origin refs/heads/<its branch>`
+that the published head is `<sha>`, then creates only the missing draft and
+replies as above. A different head is a blocked publication.
 
 **Recover a missing PR receipt before retrying publication.** Query
 `gh pr list --repo <owner/repo> --head <branch> --state all --json number,url,state,headRefName,headRefOid,headRepository,headRepositoryOwner,baseRefName`.

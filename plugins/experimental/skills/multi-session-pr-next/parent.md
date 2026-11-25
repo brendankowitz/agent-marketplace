@@ -88,7 +88,7 @@ not a late recruit's starting commit or the current integration head.
    acceptance information when it changes the outcome; never infer permission
    from silence.
 2. Create the ledger at `./agent-working/multi-session-<N>/ledger.md` in your
-   worktree, and write `*` to `./agent-working/.gitignore`. Its first line is
+   worktree, and write `*` to `./agent-working/.gitignore`. The ledger's first line is
    `Protocol: <abs path of SKILL.md> and <abs path of parent.md>. After a compaction, or if unsure you hold both in full, read both by range until their last lines, "End of SKILL.md." and "End of parent protocol.", then this whole ledger, before any reply or dispatch, even a status answer; this ledger alone is not enough.`,
    with both absolute paths filled in. The ledger holds:
    - the delivery contract (`mode | outcome | repository | target | boundaries |
@@ -145,7 +145,10 @@ not a late recruit's starting commit or the current integration head.
      answer; or one critique of your draft. If none is available, decide within
      the brief and record that. Send the decision to every affected owner, as
      `Decided:` in a new kickoff or `DECISION` to an active child, before that
-     owner's first dependent `WORK`. A change to a caller's guarantee follows §8.
+     owner's first dependent `WORK`. On an approved change, record the new
+     revision and send it as `DECISION` to every affected active owner; a
+     parked owner gets it on its next `RESUME`, before dependent work
+     continues. A change to a caller's guarantee follows §8.
    - Split partly blocked tasks: `3 part A` starts now, `3 part B` waits for
      task 2. Before any `WORK` is sent for a task, you may split it when a
      part touches its own files, depends on nothing outstanding, has its own
@@ -204,7 +207,8 @@ Helpers are not children and take no slot. Dispatch at most
 `min(host free sub-agent slots, 3 − helpers running)` more at a time; they also
 share the account's credits and rate limits with every child. Record each in
 `Helpers` with purpose and ref or contract revision when you dispatch it.
-Before the ledger exists, use only a synchronous helper call or read directly.
+Before the ledger exists, use only a synchronous helper call or read directly;
+enter that helper's scope and terminal result when you create the ledger.
 If capacity is unknown or a dispatch is refused, read directly or decide within
 the brief; never wait for capacity.
 
@@ -538,7 +542,7 @@ and error retries only to active children, or to an outstanding release.
 | Child's state | Do |
 |---|---|
 | busy | It is working. Leave it alone however long it runs. Never call it stalled, reassign its work or have it stopped because of the time. |
-| idle; its last footer says `WAITING` or `BLOCKED` | For `BLOCKED`, triage now (§8): decide and record, route to an owner, or `ask_user`, then send `DECISION`. Then wait for the artifact/decision and queue continuation through §2a. For a paused implementation task, reissue `WORK <same task#> pr=<pr> sync=<approved sha>`, preserving any `repair=` marker; resume its existing ledger, not a new task. A releasing child may continue only its unfinished current task. |
+| idle; its last footer says `WAITING` or `BLOCKED` | For `BLOCKED`, triage now (§8): decide and record, route to an owner, or `ask_user`, then send `DECISION`; deliver an approved contract revision to every affected owner (§2 step 3). Then wait for the artifact/decision and queue continuation through §2a. For a paused implementation task, reissue `WORK <same task#> pr=<pr> sync=<approved sha>`, preserving any `repair=` marker; resume its existing ledger, not a new task. A releasing child may continue only its unfinished current task. |
 | idle; owes work and sent no report | Message it its exact next action. |
 | `awaiting_input` | For a child's `ask_user`, use a recorded answer or make and record an engineering decision delegated by the brief (§8), then `answer_session_input` beginning "PARENT DECISION (not the human's):". Relay human-only decisions with `relay_session_input`; never answer host permission or trust prompts yourself. Remind the child to use `BLOCKED`. |
 | `pending_plan` | Children run in autopilot. Approve with `respond_to_session_plan_v2` only a plan inside its assignment, and only with the user's permission unless you run unattended in autopilot. |
@@ -554,8 +558,10 @@ and error retries only to active children, or to an outstanding release.
   complete §2a's handoff; otherwise ask the human for a named limit or
   ownership change. Never raise the limit yourself.
 - **Break a cycle** by integrating early whatever is complete (§7 step 3),
-  splitting a task into a part that needs nothing, reordering, or deciding the
-  interface yourself and recording it.
+  splitting a never-dispatched task into a part that needs nothing (§2 step 3),
+  reordering, or deciding the interface yourself and recording it. For
+  dispatched or started tasks, reorder, resolve the dependency, or escalate
+  below; never re-split them.
 - **Reassign only handed-back, unstarted tasks.** A dispatched `WORK` belongs to
   its recipient even before a `started` line exists. Release the old owner and
   obtain its explicit unstarted-task handoff and verified idleness before
