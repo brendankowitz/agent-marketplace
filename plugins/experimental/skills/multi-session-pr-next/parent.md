@@ -115,6 +115,8 @@ not a late recruit's starting commit or the current integration head.
    - Waits: `child | state | owes | waits on (who → artifact)`;
    - Helpers: `id | purpose | scope (ref or contract revision) | dispatched |
      status (running, done, stale, failed)`;
+   - Contracts: `name | revision | affected owners | constraints | decision |
+     rationale | alternative considered (if any) | independent input obtained`;
    - the initial marketplace/plugin inventory and the dev stack:
      `stage | skill/source | required or optional | gate | owner | evidence`;
      gates are integration or FINAL; record setup effects and undo steps (§2b);
@@ -134,7 +136,16 @@ not a late recruit's starting commit or the current integration head.
      author when an area has runnable work; leave blocked work in the backlog.
      A finding belongs to whoever owns the files it touches.
    - Map the dependencies, and decide now the interfaces where one owner's work
-     meets another's.
+     meets another's. Record each such contract under Contracts. For an
+     **unresolved, consequential** one (the brief does not fix it, and changing
+     it later would invalidate more than one owner's work), you may first
+     obtain independent input within the helper bound (§2a): two helpers of
+     different families given the same brief (affected owners, constraints,
+     required output: signature, rationale, risks), neither shown the other's
+     answer; or one critique of your draft. If none is available, decide within
+     the brief and record that. Send the decision to every affected owner, as
+     `Decided:` in a new kickoff or `DECISION` to an active child, before that
+     owner's first dependent `WORK`. A change to a caller's guarantee follows §8.
    - Split partly blocked tasks: `3 part A` starts now, `3 part B` waits for
      task 2. Before any `WORK` is sent for a task, you may split it when a
      part touches its own files, depends on nothing outstanding, has its own

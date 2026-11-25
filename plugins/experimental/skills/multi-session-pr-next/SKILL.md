@@ -193,7 +193,10 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
 - **On `RELEASE`**, follow §3b's handoff, not another task from the table.
 - **Hard design calls** go to the Principal tier selected by `implement-task-next`.
   Send the options and the verdict to the
-  parent before you code.
+  parent before you code. That covers calls inside your owned files. To change a
+  contract the parent recorded, send `BLOCKED(<contract>)` with options and a
+  recommendation, and code nothing that depends on the change until the
+  parent's `DECISION`; continue unrelated owned work.
 
 ## 3a. Running stack stages
 
