@@ -227,8 +227,9 @@ within the limit, rather than confusing the waiting author with review capacity.
 1. Send `RELEASE` and mark the child `releasing`. It stays in the slot count
    until the handoff is complete; sending the request does not stop a running
    turn. Stop routine broadcasts at this point; send only results needed for
-   that handoff, and none after its `RELEASED`. For a paused current task, see
-   §3b.
+   that handoff, and none after its `RELEASED`. If its current task paused on a
+   dependency, schedule continuation of that same task when ready (§3); this is
+   not permission to start another task.
 2. The child hands off as in §3b.
 3. Verify that evidence by ref, ledger and read-only `git status --porcelain`
    in the child's worktree, and use `get_session` to confirm

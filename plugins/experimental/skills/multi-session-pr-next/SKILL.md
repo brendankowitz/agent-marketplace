@@ -211,9 +211,8 @@ plugins.
 ## 3b. Release, park and resume
 
 - **Child on `RELEASE`.** It finishes the current task and any owed review,
-  reports its results, and starts no further task. If its current task paused on
-  a dependency, schedule continuation of that same task when ready (§3); this is
-  not permission to start another task.
+  reports its results, and starts no further task. For a paused current task,
+  wait as in §3.
 - **`RELEASED`.** The child sends
   `RELEASED <sha> unstarted=<task ids|none> tests=<evidence>` only when it has
   no uncommitted deliverables, tracked changes or non-ignored untracked files;
@@ -318,9 +317,9 @@ A wait names an exact artifact, such as `Kestrel → task 2 integrated` or
 
 ## 5a. FINAL participation
 
-Send `FINAL <pr> B...F rerun=<assigned tests>` to each participant, including
-active ones; the supplied range and tests override other assignments' kickoff
-context.
+**Parent:** Send `FINAL <pr> B...F rerun=<assigned tests>` to each participant,
+including active ones; the supplied range and tests override other assignments'
+kickoff context.
 
 A participant's part of `FINAL <pr> B...F` is complete once it:
 - in one-PR scope, ran `git merge --ff-only F`; in project scope, prepared a
@@ -335,11 +334,13 @@ A participant's part of `FINAL <pr> B...F` is complete once it:
 **Project scope.** Participants and the parent use detached scratch worktrees at
 that PR's `F`; never merge another PR's head into a reviewer's author branch.
 
-A changed head or PR base after `FINAL` voids all final verdicts and validation for that PR:
-re-issue `FINAL` at the new SHA to the full participant list, again in batches.
-Earlier exact-commit LGTMs remain history, not final-head approval. A requirement
-raised after an LGTM becomes a new finding with an owner, never a silently
-reopened gate.
+**Parent:** A changed head or PR base after `FINAL` voids all final verdicts and
+validation for that PR: re-issue `FINAL` at the new SHA to the full participant
+list, again in batches.
+
+Earlier exact-commit LGTMs remain history, not final-head approval. A
+requirement raised after an LGTM becomes a new finding with an owner, never a
+silently reopened gate.
 
 ## 9a. Tests and validation traps
 
