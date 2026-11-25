@@ -40,8 +40,9 @@ at that exact SHA. Dependent work starts only after integration validation.
 ## Reading guide
 
 **Parent:** you need this file and `parent.md` in this skill's directory, in
-full. Read both by range to their ends on a fresh start, on the first wake after
-a compaction, and whenever you are unsure you still hold both in full; then read
+full. Read both by range until their last lines, `End of SKILL.md.` and
+`End of parent protocol.`, on a fresh start, on the first wake after a
+compaction, and whenever you are unsure you still hold both in full; then read
 your whole ledger, if it exists, before acting. Otherwise do not re-read them.
 Your ledger's first line records the paths (parent §2 step 2).
 
@@ -384,3 +385,5 @@ Traps that make a run look green or red when it isn't:
 | "Status every 30 minutes, even mid-task." | Busy is the liveness signal. Children report at task boundaries and before ending a turn. |
 | "The human wants it within the hour, so skip a gate." | Report the state honestly. Gates loosen only by the human's explicit, named decision. |
 | "The plugin's skill says to push and open the PR, so the child will." | The protocol outranks the stack. Skip the conflicting step. |
+
+End of SKILL.md.
