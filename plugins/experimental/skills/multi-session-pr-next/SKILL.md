@@ -43,8 +43,10 @@ at that exact SHA. Dependent work starts only after integration validation.
 full. Read both by range until their last lines, `End of SKILL.md.` and
 `End of parent protocol.`, on a fresh start, on the first wake after a
 compaction, and whenever you are unsure you still hold both in full; then read
-your whole ledger, if it exists, before acting. Otherwise do not re-read them.
-Your ledger's first line records the paths (parent §2 step 2).
+your whole ledger, if it exists, before acting. Replying to the human counts as
+acting; you have not finished until both last lines have appeared in your reads.
+Otherwise do not re-read them. Your ledger's first line records the paths
+(parent §2 step 2).
 
 **Child:** this file is your whole protocol.
 
