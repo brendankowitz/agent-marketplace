@@ -107,7 +107,9 @@ not a late recruit's starting commit or the current integration head.
      (`validating`, `unhealthy` or `healthy`), and outstanding failed checks;
    - a roster: `name | session id | branch | worktree | model | owns | stack | lifecycle`;
      lifecycle is `active`, `releasing`, `parked` or, after final cleanup, `archived`;
-   - Tasks: `# | PR | task | owner | depends on | status | latest READY SHA`;
+   - Tasks: `# | PR | task | owner | depends on | chain | status | latest READY SHA`;
+     `chain` = 1 + the largest `chain` among tasks that depend on this one
+     (1 when none do), a count proxy for ordering, not a time estimate;
      record dispatch before sending `WORK`, even before a child writes `started`;
    - Findings: `finding | owner | status | commit`;
    - Waits: `child | state | owes | waits on (who → artifact)`;
@@ -132,7 +134,10 @@ not a late recruit's starting commit or the current integration head.
    - Map the dependencies, and decide now the interfaces where one owner's work
      meets another's.
    - Split partly blocked tasks: `3 part A` starts now, `3 part B` waits for
-     task 2.
+     task 2. Before any `WORK` is sent for a task, you may split it when a
+     part touches its own files, depends on nothing outstanding, has its own
+     tests and can be reviewed alone, and the split lets work start sooner.
+     Never re-split dispatched work; ownership changes follow §8.
 4. **Dev stack and authority.** Establish the tools and workflow with §2b,
    delivery mode and contract with this section, and the grant with §2c, before
    creating any child: a session loads its plugins when it starts. Then tell
@@ -206,7 +211,11 @@ calls. Reconcile an uncertain creation result before retrying it.
    existing idle child will take it. Blocked backlog adds no slots; started work
    waiting for review may hold one. There can be zero active children while
    waiting on the human or external results after safe handoffs.
-5. Dispatch ready work to existing eligible children, then resume a parked
+5. After steps 1–4, rank the uncovered assignments: reviews or validation that
+   unblock work, then implementation by higher `chain`, then by more direct
+   dependents. Ranking chooses order only; it never overrides held slots,
+   resources, review routing or ownership.
+   Dispatch ready work to existing eligible children, then resume a parked
    child for its original assignment, then recruit for uncovered slots using
    §2's creation parameters. Recruit only with a concrete ready task, review
    or validation assignment. At the limit, queue the next action until a slot
