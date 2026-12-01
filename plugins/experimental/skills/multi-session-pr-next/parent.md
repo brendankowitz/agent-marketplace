@@ -89,10 +89,12 @@ not a late recruit's starting commit or the current integration head.
    from silence.
 2. Create the ledger at `./agent-working/multi-session-<N>/ledger.md` in your
    worktree, and write `*` to `./agent-working/.gitignore`. The ledger's first line is
-   `Protocol: <abs path of SKILL.md> and <abs path of parent.md>. After a compaction, or if unsure you hold both in full, read both by range until their last lines, "End of SKILL.md." and "End of parent protocol.",    then this whole ledger by range until its last line, "End of ledger.", before any reply or dispatch, even a status answer; this ledger alone is not enough.`,
-      with both absolute paths filled in. Keep `End of ledger.` as the ledger's
-      last line on every update; if a read never reaches it, act only to tell the
-      human the ledger is incomplete. The ledger holds:
+   `Protocol: <abs path of SKILL.md> and <abs path of parent.md>. After a compaction, or if unsure you hold both in full, read both by range until their last lines, "End of SKILL.md." and "End of parent protocol.", then this whole ledger by range until its last line, "End of ledger.", before any reply or dispatch, even a status answer; this ledger alone is not enough.`,
+   with both absolute paths filled in. The ledger's final line is exactly
+   `End of ledger.`; update the ledger by in-place edits that keep it last,
+   never by regenerating the file. If reading to end of file never reaches that
+   line, or text follows it, act only to tell the human the ledger is
+   incomplete. The ledger holds:
    - the delivery contract (`mode | outcome | repository | target | boundaries |
      completion evidence`) and `criterion | owning PR | observable check |
      result at final PR SHA or integrated target SHA`;
@@ -117,7 +119,7 @@ not a late recruit's starting commit or the current integration head.
    - Findings: `finding | owner | status | commit`;
    - Waits: `child | state | owes | waits on (who → artifact)`;
    - Helpers: `id | purpose | scope (ref or contract revision) | dispatched |
-     status (running, done, stale, failed)`;
+     status (running, done, stale, failed) and, for failed, its reason`;
    - Contracts: `name | revision | affected owners | constraints | decision |
      rationale | alternative considered (if any) | independent input obtained |
      delivered (owner@revision)`;
@@ -149,10 +151,13 @@ not a late recruit's starting commit or the current integration head.
      `Decided:` in a new kickoff or `DECISION` to an active child, before that
      owner's first dependent `WORK`, naming it `<name>@<revision>`. On an
      approved change, record the new revision and send it as `DECISION` to
-     every affected active or releasing owner; a parked owner gets it on its
-     next `RESUME`, before dependent work continues. Record each delivery. A
-     READY or integrated change built on a superseded revision becomes a
-     finding for its owner. A change to a caller's guarantee follows §8.
+     every affected active owner, and to a releasing owner whose handoff
+     depends on it; a releasing owner that already sent `RELEASED`, or a parked
+     owner, gets it on its next `RESUME`, before dependent work continues.
+     Record each delivery. A READY whose `contracts=` lacks the current
+     revision of a contract its task depends on, or an integrated change built
+     on a superseded revision, becomes a finding for its owner. A change to a
+     caller's guarantee follows §8.
    - Split partly blocked tasks: `3 part A` starts now, `3 part B` waits for
      task 2. Before any `WORK` is sent for a task, you may split it when a
      part touches its own files, depends on nothing outstanding, has its own
@@ -219,7 +224,9 @@ the brief; never wait for capacity.
 1. Keep one slot for each child already running an assignment. A long run is
    not a reason to duplicate it or take its slot.
 2. Build ready slots from tasks whose dependencies are reviewed and integrated
-   and validated (published and Done for a project base). Group tasks that share an ownership
+   and validated (published and Done for a project base). An open finding
+   counts as ready work in its owner's stream, so a parked owner is resumed to
+   fix it. Group tasks that share an ownership
    area or write the same file into one serial stream. In one-PR scope, hold
    ordinary `WORK`, implementation `RESUME` and author creation while integration
    is validating or unhealthy; existing work, reviews and corrective assignments
@@ -441,9 +448,9 @@ parent-owned final feature PR; that PR is the human handoff.
 Act only on the designated partner's matching review, at the task's latest
 READY SHA, with all required integration-stage reviews/checks satisfied.
 Recheck the handoff ledger for a superseding READY; an older LGTM may remain
-history but cannot complete the task or unblock dependents. Do not integrate a
-READY whose task depends on a contract revision that has since been
-superseded (§2 step 3). For one-PR scope:
+history but cannot complete the task or unblock dependents. Integrate a READY
+only if its `contracts=` names the current revision of every recorded contract
+its task depends on; otherwise it is a finding (§2 step 3). For one-PR scope:
 hold noncorrective integrations while any required integration check remains
 failed. A later unrelated task's checks cannot clear that failure.
 
@@ -473,8 +480,8 @@ failed. A later unrelated task's checks cannot clear that failure.
    When the cause is unclear, after recording the failure you may have helpers
    examine competing hypotheses by reading refs at the candidate (no checkout,
    no test runs). Send `WORK … repair=<failed checks>` unchanged without waiting
-   for them, with any hypotheses on a separate `Leads (unverified):` line;
-   forward later leads as a `DECISION` with that line.
+   for them, with any hypotheses already on hand on a separate
+   `Leads (unverified):` line; forward later leads as a `DECISION` with that line.
 6. Run `git push origin HEAD` (`-u` the first time). If no PR exists yet, open
    it as a draft, with a description of the issue and the planned change.
    On failure record publication as blocked, preserve the local commits and
@@ -523,9 +530,13 @@ the human and the check-in automation. Never sleep, poll or wait in a loop. On e
    `BLOCKED` (§8) and record waits.
    Settle each helper completion once: match it to its `Helpers` row and mark it
    `done`, `failed`, or `stale` if its ref or contract revision has been
-   superseded; discard stale output. A `running` helper from an earlier turn
-   that the host no longer reports, or cannot report, is `failed (lost)`.
-   Never wait or poll for a running helper;
+   superseded; discard stale output. Mark a `running` helper `failed` (reason
+   `lost`) only when the host reports it ended or gone without a result. If the
+   host cannot report helpers, keep it `running`, counted against the helper
+   bound, until its completion notice or two check-ins pass without one. Treat
+   a late completion for a `failed` row as `stale`. If lost contract input
+   leaves a decision open, re-dispatch once or decide within the brief, and
+   record which. Never wait or poll for a running helper;
    finish the rest of this wake, then end the turn and act on its completion
    notice at a later wake.
    Then handle each child's state (table below).
@@ -551,7 +562,7 @@ and error retries only to active children, or to an outstanding release.
 | Child's state | Do |
 |---|---|
 | busy | It is working. Leave it alone however long it runs. Never call it stalled, reassign its work or have it stopped because of the time. |
-| idle; its last footer says `WAITING` or `BLOCKED` | For `BLOCKED`, triage now (§8): decide and record, route to an owner, or `ask_user`, then send `DECISION`; deliver an approved contract revision to every affected owner (§2 step 3). Then wait for the artifact/decision and queue continuation through §2a. For a paused implementation task, reissue `WORK <same task#> pr=<pr> sync=<approved sha>`, preserving any `repair=` marker; resume its existing ledger, not a new task. A releasing child may continue only its unfinished current task. |
+| idle; its last footer says `WAITING` or `BLOCKED` | For `BLOCKED(publish …)`, follow §9. For `BLOCKED(<contract>@<revision>)` naming a superseded revision, send the current decision and ask whether the blocker still applies. For other `BLOCKED`, triage now (§8): decide and record, route to an owner, or `ask_user`, then send `DECISION`; deliver an approved contract revision to every affected owner (§2 step 3). Then wait for the artifact/decision and queue continuation through §2a. For a paused implementation task, reissue `WORK <same task#> pr=<pr> sync=<approved sha>`, preserving any `repair=` marker; resume its existing ledger, not a new task. A releasing child may continue only its unfinished current task. |
 | idle; owes work and sent no report | Message it its exact next action. |
 | `awaiting_input` | For a child's `ask_user`, use a recorded answer or make and record an engineering decision delegated by the brief (§8), then `answer_session_input` beginning "PARENT DECISION (not the human's):". Relay human-only decisions with `relay_session_input`; never answer host permission or trust prompts yourself. Remind the child to use `BLOCKED`. |
 | `pending_plan` | Children run in autopilot. Approve with `respond_to_session_plan_v2` only a plan inside its assignment, and only with the user's permission unless you run unattended in autopilot. |
@@ -613,7 +624,8 @@ and error retries only to active children, or to an outstanding release.
   is known, retry only the incomplete publication step within §7's bound, for
   your own PR or by a new `PUBLISH`; never repeat a push that succeeded. When
   the author's push succeeded, that `PUBLISH` says
-  `create the draft only; do not push again`. A remote head that differs from
+  `create the draft only; do not push again`. On `BLOCKED(publish …)` after a
+  failed lookup, run `git ls-remote` yourself. A remote head that differs from
   the SHA recorded as pushed, or a missing branch, goes to the human with the
   evidence; never cover it with a new push.
 

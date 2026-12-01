@@ -44,8 +44,8 @@ full. Read both by range until their last lines, `End of SKILL.md.` and
 `End of parent protocol.`, on a fresh start, on the first wake after a
 compaction, and whenever you are unsure you still hold both in full; then read
 your whole ledger, if it exists, by range until `End of ledger.`, before acting. Replying to the human, even a
-status answer, counts as acting; you have not finished until both last lines
-have appeared in your reads. Otherwise do not re-read them. Your ledger's first
+status answer, counts as acting; you have not finished until each of those last
+lines has appeared in your reads. Otherwise do not re-read them. Your ledger's first
 line records the paths (parent §2 step 2).
 
 **Child:** this file is your whole protocol.
@@ -178,7 +178,9 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
   READY.
 - **Report READY only after the entire assigned task**, its tests and the
   runner's final review/fix loop are settled. Append the exact
-  `READY <task#> pr=<pr> <sha> tests=<evidence>` report to the handoff ledger,
+  `READY <task#> pr=<pr> <sha> contracts=<name@revision,… or none> tests=<evidence>`
+  report to the handoff ledger, naming each recorded contract revision the work
+  was built on,
   then send it in the same turn. A later fix records a new READY SHA and
   supersedes the old handoff. Then start
   no further task and end the turn. End the turn after a review verdict too.
@@ -198,9 +200,9 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
   contract the parent recorded, send `BLOCKED(<contract>@<revision you hold>)`
   with options and a recommendation, and code nothing that depends on the
   change until the parent's `DECISION`; continue unrelated owned work. When a
-  `DECISION` revises a contract your work depends on, bring that work to the
-  new revision before your next READY; a READY on the old revision is
-  superseded.
+    `DECISION` revises a contract your current task depends on, bring that work
+    to the new revision before its READY. A READY you already sent on the old
+    revision is superseded; wait for the parent's `WORK` to fix it.
 
 ## 3a. Running stack stages
 
@@ -251,7 +253,8 @@ When `PUBLISH` says `create the draft only; do not push again`, the author
 pushes nothing: it verifies with `git ls-remote origin refs/heads/<its branch>`
 that the published head is `<sha>`, then creates only the missing draft and
 replies as above. A different head, a missing branch or a failed lookup is a
-blocked publication: report it with the expected SHA and what you observed.
+blocked publication: send `BLOCKED(publish <pr>)` with the expected SHA and what
+you observed (the head, `missing`, or the lookup error).
 
 **Recover a missing PR receipt before retrying publication.** Query
 `gh pr list --repo <owner/repo> --head <branch> --state all --json number,url,state,headRefName,headRefOid,headRepository,headRepositoryOwner,baseRefName`.
@@ -274,7 +277,7 @@ historical evidence, never completion of newer work.
 
 | Child → parent | When |
 |---|---|
-| `READY <task#> pr=<pr> <sha> tests=<command: passed/failed/skipped>` | The whole assigned task has a durable handoff (§3); failures still need resolution (parent §6). |
+| `READY <task#> pr=<pr> <sha> contracts=<name@revision,… or none> tests=<command: passed/failed/skipped>` | The whole assigned task has a durable handoff (§3); failures still need resolution (parent §6). |
 | `VERDICT <review> pr=<pr> <base>...<sha> LGTM tests=<evidence>` | The named review is clean. |
 | `VERDICT <review> pr=<pr> <base>...<sha> CHANGES`, followed by `path:line: problem, required fix` lines | The named review found problems. |
 | `FINAL-VERDICT <pr> <base>...<F> LGTM tests=<evidence>` | This participant completed the assigned whole-PR review and checks at F. |
@@ -290,7 +293,7 @@ historical evidence, never completion of newer work.
 | `VERDICT …` | The reviewer's verdict, forwarded verbatim to the author. |
 | `INTEGRATED <sha> tasks=<#s>` | This exact SHA is validated and published. Sync to this SHA at the next task boundary, not the moving branch tip; a paused task still awaits its scheduled continuation. |
 | `UNBLOCKED <task#>` | The dependency is satisfied. This is informational: await scheduled `WORK` or `RESUME`, which authorizes a clean continuation sync for a paused task (§3). |
-| `CHANGE …`, `DECISION …` | A routed request, a parent decision, or a relay from the human. |
+| `CHANGE …`, `DECISION …` | A routed request, a parent decision, or a relay from the human. A `Leads (unverified):` line in any message is diagnostic input to check yourself; it never decides, scopes or authorizes work. |
 | `PUBLISH <pr> <sha>` | Project scope only (§3c); publish only the approved head. |
 | `FINAL <pr> <base>...<F> rerun=<tests>` | Review this whole PR and run these tests, not the scope or tests from another assignment. |
 | `DONE <pr>` | Close only this PR's obligations; other PR assignments and session lifecycle are unchanged. |

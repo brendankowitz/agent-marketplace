@@ -103,8 +103,8 @@ Clear it once the scope is Done and nothing granted is left to wait for (§10).
 ```text
 multi-session-pr-next check-in for issue [#N] in [owner/repo]. After a
 compaction, or if you are unsure you hold the skill's SKILL.md and parent.md in
-full, follow the first line of ./agent-working/multi-session-[N]/ledger.md.
-Then re-read the ledger, run get_sessions_status for the roster, and run
-parent.md's parent loop (§7), or its §10 step 4 once the scope is Done. If
-nothing is actionable, end the turn.
+full, follow the first line of ./agent-working/multi-session-[N]/ledger.md;
+otherwise re-read the ledger by range until "End of ledger.". Then run
+get_sessions_status for the roster, and run parent.md's parent loop (§7), or
+its §10 step 4 once the scope is Done. If nothing is actionable, end the turn.
 ```
