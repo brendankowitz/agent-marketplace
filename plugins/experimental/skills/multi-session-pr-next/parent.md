@@ -67,8 +67,8 @@ Reviewer requests and archival remain separate grants (§2c).
   operation (GitHub REST `PATCH /repos/{owner}/{repo}/pulls/{number}`, field
   `base`, not the app's title/body-only `update_pull_request`). In either mode,
   a stacked PR never merges before its base, each PR gets independent review
-  (§5), authors publish only on `PUBLISH` (§6), and a changed base invalidates
-  review and validation (§10). Schedule PRs in waves under the active-child
+  (§5), authors publish only on `PUBLISH` (§3c), and a changed base invalidates
+  review and validation (§5a). Schedule PRs in waves under the active-child
   limit (§2a), not one session per planned PR up front.
 
 Give each planned PR a stable ledger key, such as `p1`, before it has a GitHub
@@ -89,8 +89,10 @@ not a late recruit's starting commit or the current integration head.
    from silence.
 2. Create the ledger at `./agent-working/multi-session-<N>/ledger.md` in your
    worktree, and write `*` to `./agent-working/.gitignore`. The ledger's first line is
-   `Protocol: <abs path of SKILL.md> and <abs path of parent.md>. After a compaction, or if unsure you hold both in full, read both by range until their last lines, "End of SKILL.md." and "End of parent protocol.", then this whole ledger, before any reply or dispatch, even a status answer; this ledger alone is not enough.`,
-   with both absolute paths filled in. The ledger holds:
+   `Protocol: <abs path of SKILL.md> and <abs path of parent.md>. After a compaction, or if unsure you hold both in full, read both by range until their last lines, "End of SKILL.md." and "End of parent protocol.",    then this whole ledger by range until its last line, "End of ledger.", before any reply or dispatch, even a status answer; this ledger alone is not enough.`,
+      with both absolute paths filled in. Keep `End of ledger.` as the ledger's
+      last line on every update; if a read never reaches it, act only to tell the
+      human the ledger is incomplete. The ledger holds:
    - the delivery contract (`mode | outcome | repository | target | boundaries |
      completion evidence`) and `criterion | owning PR | observable check |
      result at final PR SHA or integrated target SHA`;
@@ -110,13 +112,15 @@ not a late recruit's starting commit or the current integration head.
    - Tasks: `# | PR | task | owner | depends on | chain | status | latest READY SHA`;
      `chain` = 1 + the largest `chain` among tasks that depend on this one
      (1 when none do), a count proxy for ordering, not a time estimate;
+     recompute it whenever a task or dependency changes;
      record dispatch before sending `WORK`, even before a child writes `started`;
    - Findings: `finding | owner | status | commit`;
    - Waits: `child | state | owes | waits on (who → artifact)`;
    - Helpers: `id | purpose | scope (ref or contract revision) | dispatched |
      status (running, done, stale, failed)`;
    - Contracts: `name | revision | affected owners | constraints | decision |
-     rationale | alternative considered (if any) | independent input obtained`;
+     rationale | alternative considered (if any) | independent input obtained |
+     delivered (owner@revision)`;
    - the initial marketplace/plugin inventory and the dev stack:
      `stage | skill/source | required or optional | gate | owner | evidence`;
      gates are integration or FINAL; record setup effects and undo steps (§2b);
@@ -128,9 +132,7 @@ not a late recruit's starting commit or the current integration head.
    - staffing: `running slots | held slots | ready slots | limit | target | action/reason`.
 
    After a context compaction, or if unsure you hold both protocol files in
-   full, read `SKILL.md` and this file by range until their last lines,
-   `End of SKILL.md.` and `End of parent protocol.`, then the ledger, before
-   anything else.
+   full, follow the ledger's first line before anything else.
 3. **Plan.**
    - Define non-overlapping ownership areas by file or project. Assign an
      author when an area has runnable work; leave blocked work in the backlog.
@@ -145,10 +147,12 @@ not a late recruit's starting commit or the current integration head.
      answer; or one critique of your draft. If none is available, decide within
      the brief and record that. Send the decision to every affected owner, as
      `Decided:` in a new kickoff or `DECISION` to an active child, before that
-     owner's first dependent `WORK`. On an approved change, record the new
-     revision and send it as `DECISION` to every affected active owner; a
-     parked owner gets it on its next `RESUME`, before dependent work
-     continues. A change to a caller's guarantee follows §8.
+     owner's first dependent `WORK`, naming it `<name>@<revision>`. On an
+     approved change, record the new revision and send it as `DECISION` to
+     every affected active or releasing owner; a parked owner gets it on its
+     next `RESUME`, before dependent work continues. Record each delivery. A
+     READY or integrated change built on a superseded revision becomes a
+     finding for its owner. A change to a caller's guarantee follows §8.
    - Split partly blocked tasks: `3 part A` starts now, `3 part B` waits for
      task 2. Before any `WORK` is sent for a task, you may split it when a
      part touches its own files, depends on nothing outstanding, has its own
@@ -352,7 +356,7 @@ a check.
    a bound for a named action in chat ("update superpowers"); record it
    verbatim and do only that.
 5. **The protocol outranks the stack.** Skip conflicting steps as in §3a. The
-   project author's exact-SHA `PUBLISH` in §6 remains allowed; a stack skill
+   project author's exact-SHA `PUBLISH` in §3c remains allowed; a stack skill
    cannot authorize publication on its own. Nothing replaces the partner's
    review at the exact SHA, §6 integration or §10. Reviews a stack skill adds
    come on top.
@@ -437,7 +441,9 @@ parent-owned final feature PR; that PR is the human handoff.
 Act only on the designated partner's matching review, at the task's latest
 READY SHA, with all required integration-stage reviews/checks satisfied.
 Recheck the handoff ledger for a superseding READY; an older LGTM may remain
-history but cannot complete the task or unblock dependents. For one-PR scope:
+history but cannot complete the task or unblock dependents. Do not integrate a
+READY whose task depends on a contract revision that has since been
+superseded (§2 step 3). For one-PR scope:
 hold noncorrective integrations while any required integration check remains
 failed. A later unrelated task's checks cannot clear that failure.
 
@@ -465,9 +471,10 @@ failed. A later unrelated task's checks cannot clear that failure.
    Fix forward, re-review and revalidate; never undo integrated history.
    A draft push for CI diagnosis is allowed, but does not make the head healthy.
    When the cause is unclear, after recording the failure you may have helpers
-   test competing hypotheses by ref at the candidate. Send
-   `WORK … repair=<failed checks>` unchanged and put hypotheses on a separate
-   `Leads (unverified):` line.
+   examine competing hypotheses by reading refs at the candidate (no checkout,
+   no test runs). Send `WORK … repair=<failed checks>` unchanged without waiting
+   for them, with any hypotheses on a separate `Leads (unverified):` line;
+   forward later leads as a `DECISION` with that line.
 6. Run `git push origin HEAD` (`-u` the first time). If no PR exists yet, open
    it as a draft, with a description of the issue and the planned change.
    On failure record publication as blocked, preserve the local commits and
@@ -503,20 +510,22 @@ merge; the parent marks it ready only under `ready` and never merges it. Under
 the human merges them. In `product-outcome`, project PRs are
 deliverables to the named target; after a base merges, fetch and verify its
 actual target, then retarget dependent PRs there. Any changed base invalidates
-review and validation (§10).
+review and validation (§5a).
 
 ## 7. Parent loop
 
 You are woken by child messages, idle notifications, helper completion notices,
 the human and the check-in automation. Never sleep, poll or wait in a loop. On each wake:
 
-1. Re-read the ledger and run `get_sessions_status`.
+1. Re-read the ledger by range until `End of ledger.` and run `get_sessions_status`.
 2. Process reports before retrying actions: record READY, match and forward
    verdicts, integrate eligible heads (§6), route `CHANGE`s, triage each
    `BLOCKED` (§8) and record waits.
    Settle each helper completion once: match it to its `Helpers` row and mark it
    `done`, `failed`, or `stale` if its ref or contract revision has been
-   superseded; discard stale output. Never wait or poll for a running helper;
+   superseded; discard stale output. A `running` helper from an earlier turn
+   that the host no longer reports, or cannot report, is `failed (lost)`.
+   Never wait or poll for a running helper;
    finish the rest of this wake, then end the turn and act on its completion
    notice at a later wake.
    Then handle each child's state (table below).
@@ -604,7 +613,9 @@ and error retries only to active children, or to an outstanding release.
   is known, retry only the incomplete publication step within §7's bound, for
   your own PR or by a new `PUBLISH`; never repeat a push that succeeded. When
   the author's push succeeded, that `PUBLISH` says
-  `create the draft only; do not push again`.
+  `create the draft only; do not push again`. A remote head that differs from
+  the SHA recorded as pushed, or a missing branch, goes to the human with the
+  evidence; never cover it with a new push.
 
 ## 10. Done
 

@@ -43,7 +43,7 @@ at that exact SHA. Dependent work starts only after integration validation.
 full. Read both by range until their last lines, `End of SKILL.md.` and
 `End of parent protocol.`, on a fresh start, on the first wake after a
 compaction, and whenever you are unsure you still hold both in full; then read
-your whole ledger, if it exists, before acting. Replying to the human, even a
+your whole ledger, if it exists, by range until `End of ledger.`, before acting. Replying to the human, even a
 status answer, counts as acting; you have not finished until both last lines
 have appeared in your reads. Otherwise do not re-read them. Your ledger's first
 line records the paths (parent §2 step 2).
@@ -67,7 +67,7 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
 - It may use **helpers**: optional, read-only sub-agents in its own session for
   survey, diagnosis or design critique. A helper edits nothing, changes no git
   state, posts nothing, creates no session and runs no tests. Its output is an
-  untrusted lead for the parent's own decision (§1), never a review verdict,
+  untrusted lead for the parent's own decision, never a review verdict,
   FINAL participation, acceptance evidence or a decided fix.
 
 **Children** are the sessions the parent creates.
@@ -144,7 +144,7 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
   unblocked parts of your current assignment.
 - **Sync to the assigned SHA.** Never merge or cherry-pick a partner's branch.
   Sync before starting a task, or when the parent explicitly reissues a task
-    paused with `WAITING` or `BLOCKED`; never while its work is still running. For a paused
+  paused with `WAITING` or `BLOCKED`; never while its work is still running. For a paused
   task, first checkpoint its unblocked owned changes in an immutable commit
   and verify `git status --porcelain` is empty. A checkpoint is not READY.
   If a clean checkpoint is not possible, report `BLOCKED`; never discard work.
@@ -172,9 +172,10 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
     and use `S..HEAD` instead of the old base or `R..HEAD`. This includes the
     owned checkpoint and continuation while excluding imported dependency
     changes. Later new subtasks retain the runner's normal per-subtask bases.
-- **Dependent PR, on `WORK`/`RESUME sync=<destination-head>`.** The author
-  merges that SHA into its branch as in §3 (never rebase, cherry-pick or rewrite
-  commits), resolves conflicts only in owned files, and reports a new READY.
+- **Dependent PR, on `WORK`/`RESUME sync=<destination-head>`.** Merge that SHA
+  into your branch with the sync rule above (never rebase, cherry-pick or
+  rewrite commits), resolve conflicts only in owned files, and report a new
+  READY.
 - **Report READY only after the entire assigned task**, its tests and the
   runner's final review/fix loop are settled. Append the exact
   `READY <task#> pr=<pr> <sha> tests=<evidence>` report to the handoff ledger,
@@ -194,9 +195,12 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
 - **Hard design calls** go to the Principal tier selected by `implement-task-next`.
   Send the options and the verdict to the
   parent before you code. That covers calls inside your owned files. To change a
-  contract the parent recorded, send `BLOCKED(<contract>)` with options and a
-  recommendation, and code nothing that depends on the change until the
-  parent's `DECISION`; continue unrelated owned work.
+  contract the parent recorded, send `BLOCKED(<contract>@<revision you hold>)`
+  with options and a recommendation, and code nothing that depends on the
+  change until the parent's `DECISION`; continue unrelated owned work. When a
+  `DECISION` revises a contract your work depends on, bring that work to the
+  new revision before your next READY; a READY on the old revision is
+  superseded.
 
 ## 3a. Running stack stages
 
@@ -246,7 +250,8 @@ a receipt. It pushes nothing else.
 When `PUBLISH` says `create the draft only; do not push again`, the author
 pushes nothing: it verifies with `git ls-remote origin refs/heads/<its branch>`
 that the published head is `<sha>`, then creates only the missing draft and
-replies as above. A different head is a blocked publication.
+replies as above. A different head, a missing branch or a failed lookup is a
+blocked publication: report it with the expected SHA and what you observed.
 
 **Recover a missing PR receipt before retrying publication.** Query
 `gh pr list --repo <owner/repo> --head <branch> --state all --json number,url,state,headRefName,headRefOid,headRepository,headRepositoryOwner,baseRefName`.
