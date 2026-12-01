@@ -531,12 +531,12 @@ the human and the check-in automation. Never sleep, poll or wait in a loop. On e
    Settle each helper completion once: match it to its `Helpers` row and mark it
    `done`, `failed`, or `stale` if its ref or contract revision has been
    superseded; discard stale output. Mark a `running` helper `failed` (reason
-   `lost`) only when the host reports it ended or gone without a result. If the
-   host cannot report helpers, keep it `running`, counted against the helper
-   bound, until its completion notice or two check-ins pass without one. Treat
-   a late completion for a `failed` row as `stale`. If lost contract input
-   leaves a decision open, re-dispatch once or decide within the brief, and
-   record which. Never wait or poll for a running helper;
+   `lost`) when the host reports it ended or gone without a result, or, if the
+   host cannot report helpers, once two check-ins pass with no completion
+   notice; an unconfirmed `lost` helper still counts as running for the helper
+   bound until its notice arrives. Treat a late completion for a `failed` row
+   as `stale`. If lost contract input leaves a decision open, re-dispatch once
+   or decide within the brief, and record which. Never wait or poll for a running helper;
    finish the rest of this wake, then end the turn and act on its completion
    notice at a later wake.
    Then handle each child's state (table below).
