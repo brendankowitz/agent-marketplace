@@ -38,7 +38,7 @@ This is where the actual coding happens.
 - **Delegate**: Use the specialized agents (see below) through the task command to implement the ADR requirements.
 
 ### 4. Finalization ✅
-- **`review PR`** or **`code review`**: Technical PR review focused on logic, bugs, and style. It filters false positives and auto-fixes critical items.
+- **`review PR`** or **`code review`**: Technical PR review focused on logic, bugs, and style. It filters false positives and fixes critical items locally without pushing or commenting.
 - **`wa review`** or **`architecture review`**: High-level architectural audit based on the Well-Architected Framework.
 - **`update documentation`**: Triggers the documentation agent to update project documentation.
 - **`accept ADR for {feature}`**: Moves the implemented ADR to the permanent record and marks the feature as complete.

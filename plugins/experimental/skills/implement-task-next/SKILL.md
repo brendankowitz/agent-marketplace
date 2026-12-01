@@ -257,7 +257,10 @@ the ledger is the only place it survives.
    > `build:bulk-reader` for read-only questions about files you will not edit;
    > provide a bounded question and paths, and use its cited summary. Read files
    > you edit directly. If implementation needs splitting, report that to the
-   > coordinator.
+   > coordinator. Stay within this task's files and requirements; report
+   > anything out of scope instead of changing it. Do not push, rewrite
+   > history, delete branches, or take external actions (PRs, comments,
+   > deployments). Stop when the coordinator tells you to stop.
 
    This keeps unplanned code changes out of the review diff, preserves
    one implementer per file, and keeps implementation at the chosen tier.
