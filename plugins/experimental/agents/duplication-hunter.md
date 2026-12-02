@@ -150,7 +150,9 @@ Rate each finding from 0 to 100:
 
 Never report:
 
-- generated code, golden files and snapshots, vendored or third-party code, lock files, migrations;
+- generated code, golden files and snapshots, vendored or third-party code, lock files, migrations — unless the
+  finding is that two **generators or generator configurations** emit the same thing, in which case anchor it on the
+  generator sources, not on the generated output;
 - boilerplate that is supposed to look alike: DTOs and records, guard clauses, `using`/`try`/`finally` scaffolding,
   dependency-injection registration, test arrange blocks;
 - similarity of shape alone — two classes with the same properties are not duplicate functionality.

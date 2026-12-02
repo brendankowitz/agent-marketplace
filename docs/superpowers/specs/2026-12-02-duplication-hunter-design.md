@@ -158,6 +158,13 @@ derivation", "demographics reference data", "fault-injection pipeline".
 - `consolidation` — two copies should be merged, or the effort is L, or the level is architectural.
 - `intentional` — looks deliberate; document why.
 
+**A change cannot exempt itself.** Only documentation that predates the change, or a source-of-truth comment on the
+copy itself, makes duplication `intentional`. An ADR or README added by the change that says "we chose to rebuild X"
+is the decision the review exists to surface. It is reported as `consolidation`, with the rationale quoted. Capabilities
+are compared by the job they do, not by mechanism or completeness. A less complete existing copy becomes a
+canonical-location question ("move the richer content down"), not a reason to dismiss. (Added after acceptance;
+see "Acceptance results".)
+
 **Confidence and filtering.**
 - Scores run 0–100, and only findings ≥ 80 are reported, aligned with code-reviewer's bands.
 - Built-in exclusions: generated code, goldens and snapshots, vendored code, lock files, migrations, and boilerplate
@@ -306,3 +313,46 @@ owner may overrule.
 3. **Clean on a small diff.** Running the agent on a small, clean diff reports nothing (no noise).
 4. **Manifests consistent.** Experimental is 0.8.0 in all four manifests, and every JSON manifest still parses.
    `pr-review-toolkit` is unchanged.
+
+## Acceptance results (2026-12-02)
+
+The runs were simulated by dispatching subagents that follow the agent prompt, with this session acting as the
+skill's orchestrator. All runs used one model. The target repository was only read.
+
+- **Check 1 — the motivating case: PASS after one prompt revision.**
+  - **Run 1:** the PR was split into six shards, and the shards found both target duplications. They then dismissed
+    both, for three reasons:
+    - the PR's own new ADR and doc page described the rebuild as deliberate;
+    - the mechanisms differed;
+    - the existing copy was less complete.
+  - **Fix:** the self-exemption and capability rules described under "Kind".
+  - **Re-run:** both targets were reported at confidence 80 as `consolidation`. Each came with a direction that obeys
+    the repository's stable/pre-release rule, which the agent found in a build-props comment and an ADR, not in
+    instruction files (B2).
+  - **Margin:** both scores sit exactly on the threshold.
+- **Check 2 — project audit of a large core folder: PASS.**
+  - The audit used eight shards, and every shard returned the roll-call inputs, findings, "Searched but clean", "Not
+    covered" and an inventory.
+  - Generated model files were excluded. No golden, DTO or boilerplate findings were reported.
+  - Several capabilities, such as reference parsing and primitive-type catalogs, were found independently by two or
+    three shards.
+  - The merge step's targeted verification dispatch went unexercised, because every candidate group was already a
+    finding.
+- **Check 3 — a clean small diff: borderline after the revision.**
+  - Before the revision, a small prompt-only commit produced no findings. Afterwards it produced one finding at
+    exactly 80: a documentation rule restated in a second plugin, which had already drifted. The finding has evidence
+    and arguably earns its place, but sensitivity went up.
+- **Rename-only diff and self-review: PASS.** Moves were not reported as copies. Copies with a source-of-truth comment
+  on them were not flagged. The first self-review found copied orchestration text without such a comment, which was
+  then fixed.
+- **Discovery:** `copilot --plugin-dir plugins/experimental` lists `experimental:duplication-hunter` and
+  `duplication-hunter-next`.
+
+**Open gaps:**
+- **Not yet tested:** a real installed `/duplication-hunter-next` run, Claude Code, the empty-scope and near-miss
+  token stops, and a mixed-model run.
+- **Threshold:** both target findings are borderline at 80.
+- **Report length:** a large audit returns about 55 findings, so a `top:N` or consolidations-only view may be worth
+  adding.
+- **Generated code:** the generator rule was clarified after check 2. It reports duplicate generators, anchored on
+  the generator sources, never on the generated output.
