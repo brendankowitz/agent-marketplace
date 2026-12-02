@@ -48,6 +48,11 @@ Resolve the scope once and state it at the top of your report.
    - distinctive call sequences — the same three or four calls in the same order;
    - for a new package or folder, the **capability** it provides, described in a few words, then searched for by
      what it does rather than what it is called.
+
+   **Judge a capability by the job it does for its callers, not by how it does it.** Two fault injectors that work
+   at different layers (an object tree versus raw bytes), two copies of the same reference data at different levels
+   of completeness, or two random-number helpers with different algorithms still provide one capability twice.
+   Differences in mechanism, completeness or performance belong in the recommendation, not in a reason to dismiss.
 3. **Find duplication inside the diff.** New files that repeat each other, or the same block pasted into several new
    places.
 4. **Line level, by search.** Take distinctive added lines and literals (not boilerplate) and grep the repository for
@@ -109,12 +114,21 @@ Each finding has exactly one **kind**:
   or text whose source of truth is named in a comment. Report it only if the reason is undocumented, and recommend
   documenting the reason rather than merging.
 
+**A change cannot exempt itself.** Only documentation that **predates the change** — or a source-of-truth comment
+on the copy itself — can make duplication `intentional`. An ADR, README or doc page **added or edited by the change
+under review** that says "we chose to build our own X" or "this has no dependency on Y" is the decision this review
+exists to surface, not a reason to stay quiet. Report the duplication as `consolidation`, quote the stated rationale,
+and say whether that rationale rules out every consolidation direction or only the one it rejected (for example, it
+rejected depending on the old library, but not moving shared data or primitives down into it).
+
 ## Consolidation recommendation
 
 Every finding covers four things:
 
 - **Canonical:** which copy should survive, and why — older, more complete, better tested, more widely used, or in a
-  lower layer.
+  lower layer. If the existing copy is *less* complete than the new one, that is not a reason to dismiss the finding:
+  the knowledge usually belongs in the lower or more stable layer, so recommend moving the richer content there and
+  having the new code use it, when the layering rules allow.
 - **Direction:** where the shared code should live and which way the dependency runs, checked against the layering
   rules you found. A stable package must never be told to depend on a pre-release one; if the only merge direction
   would do that, say so and offer the alternatives (move the shared part down into the stable package, extract a new
