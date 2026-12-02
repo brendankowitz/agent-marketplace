@@ -9,10 +9,15 @@ description: >
 ---
 
 <!--
-  Original local addition (not ported from upstream). The model-selection section below is a
-  condensed copy of step 4 of plugins/pr-review-toolkit/commands/pr-review-toolkit.md, which is the
-  source of truth; update the two together. The duplication is deliberate: the plugins share no
-  include mechanism.
+  Original local addition (not ported from upstream). Parts of this skill are condensed copies of
+  plugins/pr-review-toolkit/commands/pr-review-toolkit.md, which is the source of truth; update them
+  together:
+    - "Choose the model(s)"            <- step 4 (reviewer model selection)
+    - the unrecognised-token rule      <- step 1
+    - "Fan out" parallel safety         <- step 5
+    - roll-call, dedupe, verification   <- steps 6-7
+  The duplication is deliberate: the plugins share no include mechanism. On promotion into
+  pr-review-toolkit, reference those steps instead of keeping a copy.
 -->
 
 > **Experimental.** New skill with no stable counterpart yet. It may change or disappear
@@ -121,6 +126,8 @@ This step is what finds architectural duplication across distant folders, or acr
 diff.
 
 ## 6. Consolidate and verify
+
+<!-- Condensed from /pr-review-toolkit steps 6-7 (source of truth). Keep in sync. -->
 
 - **Roll-call first.** One row per dispatch — every shard and every verification pass:
 

@@ -268,10 +268,13 @@ owner may overrule.
 - **B6. Overlap with code-reviewer and code-simplifier. [builder's call]** The agent states any overlap in the
   finding. It does not assert what the other agents concluded, because it never sees their output. Merging
   overlapping findings is for `/pr-review-toolkit` after promotion.
-- **B7. Model selection in the skill. [builder's call]**
-  - **What to copy:** a condensed copy of `/pr-review-toolkit` step 4: the alias table, passing the model as the
-    dispatch argument, recording what ran, asking once, and handling a failed dispatch.
-  - **Marking the copy:** an HTML comment names step 4 as the source of truth to keep in sync.
+- **B7. Copied orchestration text in the skill. [builder's call]**
+  - **What to copy:** condensed copies of `/pr-review-toolkit` step 4 (the alias table, passing the model as the
+    dispatch argument, recording what ran, asking once, and handling a failed dispatch), the step 1
+    unrecognised-token rule, the step 5 parallel-safety note, and the steps 6–7 roll-call, deduplication and
+    verification rules.
+  - **Marking the copy:** an HTML comment lists each copied part and the step that is its source of truth. Section
+    comments repeat the marker. (The self-review run found the first draft marked only step 4.)
   - **On Claude Code:** if the host cannot select a model per dispatch, say so and run on the session model.
 - **B8. Naming. [owner: decided]** The agent is `duplication-hunter` and the skill is `duplication-hunter-next`
   (`/duplication-hunter-next`), covering both modes. Agents are plugin-namespaced and skills are not, so the shared
