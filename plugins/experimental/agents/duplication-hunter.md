@@ -135,12 +135,15 @@ Each finding has exactly one **kind**:
   or text whose source of truth is named in a comment. Report it only if the reason is undocumented, and recommend
   documenting the reason rather than merging.
 
-**A change cannot exempt itself.** Only documentation that **predates the change** — or a source-of-truth comment
-on the copy itself — can make duplication `intentional`. An ADR, README or doc page **added or edited by the change
-under review** that says "we chose to build our own X" or "this has no dependency on Y" is the decision this review
-exists to surface, not a reason to stay quiet. Report the duplication as `consolidation`, quote the stated rationale,
-and say whether that rationale rules out every consolidation direction or only the one it rejected (for example, it
-rejected depending on the old library, but not moving shared data or primitives down into it).
+**A change cannot exempt itself.** Duplication is `intentional` when the **code itself** shows the reason — a test
+oracle that checks the code it mirrors, a performance-specific copy, platform manifests meant to repeat each other,
+copies that visibly serve different reasons to change — or when documentation that **predates the change**, or a
+source-of-truth comment on the copy itself, states it. An assertion alone does not count: an ADR, README or doc page
+**added or edited by the change under review** that says "we chose to build our own X" or "this has no dependency on
+Y" is the decision this review exists to surface, not a reason to stay quiet. Unless the code independently shows the
+reason, report the duplication as `consolidation`, quote the stated rationale, and say whether that rationale rules
+out every consolidation direction or only the one it rejected (for example, it rejected depending on the old library,
+but not moving shared data or primitives down into it).
 
 ## Consolidation recommendation
 

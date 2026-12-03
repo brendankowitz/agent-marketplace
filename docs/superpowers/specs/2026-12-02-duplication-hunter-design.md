@@ -160,9 +160,11 @@ derivation", "demographics reference data", "fault-injection pipeline".
 - `consolidation` — two copies should be merged, or the effort is L, or the level is architectural.
 - `intentional` — looks deliberate; document why.
 
-**A change cannot exempt itself.** Only documentation that predates the change, or a source-of-truth comment on the
-copy itself, makes duplication `intentional`. An ADR or README added by the change that says "we chose to rebuild X"
-is the decision the review exists to surface. It is reported as `consolidation`, with the rationale quoted. Capabilities
+**A change cannot exempt itself.** Duplication is `intentional` when the code itself shows the reason (a test oracle,
+a performance-specific copy, different reasons to change), or when documentation that predates the change, or a
+source-of-truth comment on the copy itself, states it. An ADR or README added by the change that only asserts "we
+chose to rebuild X" is the decision the review exists to surface. Unless the code independently shows the reason, it
+is reported as `consolidation`, with the rationale quoted. Capabilities
 are compared by the job they do, not by mechanism or completeness. A less complete existing copy becomes a
 canonical-location question ("move the richer content down"), not a reason to dismiss. (Added after acceptance;
 see "Acceptance results".)
