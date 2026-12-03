@@ -250,14 +250,16 @@ the ledger is the only place it survives.
    dispatch. If a report comes back without one, treat it as
    `DONE_WITH_CONCERNS` and read it closely rather than guessing.
 
-   **Include this ownership and reading contract in the dispatch:**
+   **Include this ownership and reading contract in every implementation and
+   fix dispatch** — the first implementer, fresh implementers in fix rounds
+   4-5, and the final fix agent:
 
    > Implement the task yourself: keep code changes and implementation
    > decisions with you, without delegating them to other agents. You may call
    > `build:bulk-reader` for read-only questions about files you will not edit;
    > provide a bounded question and paths, and use its cited summary. Read files
    > you edit directly. If implementation needs splitting, report that to the
-   > coordinator. Stay within this task's files and requirements; report
+   > coordinator. Stay within the files and requirements this dispatch names; report
    > anything out of scope instead of changing it. Do not push, rewrite
    > history, delete branches, or take external actions (PRs, comments,
    > deployments). Stop when the coordinator tells you to stop.
@@ -324,7 +326,9 @@ and tell it to triage the `minor (deferred)` and `parked` lines — which must b
 fixed before merge, which stand. A roll-up nobody reads is a silent discard.
 
 If it returns findings, dispatch **one** fix agent with the complete list — not
-one fixer per finding — then one scoped re-review of that fix diff. Adjudicate
+one fixer per finding — with the Iteration Loop's ownership and reading
+contract. Its requirements are those findings, and its files are the files
+they cite within the branch diff. Then one scoped re-review of that fix diff. Adjudicate
 any residuals as above, then delete `./agent-working/<task-slug>/`. If no other
 run is in flight, remove `./agent-working/` entirely — its `.gitignore` is
 invisible to `git status` and will otherwise accumulate unnoticed.
