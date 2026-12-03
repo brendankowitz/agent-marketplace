@@ -112,7 +112,9 @@ The name is the owner's choice. It pairs with `silent-failure-hunter`.
 
 **Scope.** The default is local changes: staged, unstaged and untracked. The caller can instead name a PR, branch,
 range or files. When the caller says project-wide, or names paths without a diff, it runs in project mode over those
-paths.
+paths. Every named scope is resolved to an explicit comparison (a branch becomes `<default>...<branch>`, a PR becomes
+`<baseRefOid>...<headRefOid>`), and the agent reads the range's head commit — through `git show`/`git grep <commit>`
+when the checkout differs — rather than whatever is checked out.
 
 **Diff mode.**
 1. **Inventory what the diff introduces:** new or changed types, public or exported functions and methods, new files,
@@ -187,6 +189,9 @@ phase.
 1. **Scope.**
    - **Mode.** A range, branch or `pr:<n>` selects diff mode. Paths, or no argument, select project mode over the
      repository's tracked source (`git ls-files`) minus the exclusions.
+   - **Range and source.** Branch and PR inputs are normalised to an explicit range (PR commits are fetched, which
+     never touches the working tree). The range's head commit is the source every dispatch reads; the user's
+     checkout is never switched.
    - **Empty scope.** If a named path matches no tracked files, or a range has an empty diff, say so and stop. Never
      report an empty scope as clean.
    - **Unrecognised tokens.** Stop and ask; don't guess.
@@ -198,7 +203,8 @@ phase.
      mode).
 3. **Fan out.** Dispatch `experimental:duplication-hunter` per shard with the mode, area and `inventory: yes`.
 4. **Merge across shards.** Group capability inventories by name and evidence to find capabilities provided more than
-   once. Then dispatch one targeted verification pass per candidate group. This is where architectural duplication
+   once. Then dispatch one targeted verification pass per candidate group, keeping the run's scope, source and mode
+   and narrowing it with `focus:` to the group's entry points. This is where architectural duplication
    across distant folders, or across shards of one diff, is found.
 5. **Consolidate and verify.**
    - Deduplicate the findings.

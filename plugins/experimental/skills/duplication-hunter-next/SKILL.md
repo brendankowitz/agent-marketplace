@@ -40,16 +40,29 @@ because duplication between distant folders is invisible to any single instance.
 
 - **Mode.** A commit range (`main...HEAD`, `abc123^..abc123`), a branch name, or `pr:<n>` selects **diff
   mode**. One or more paths, or no argument at all, select **project mode**.
-  - Diff mode: resolve the changed files with `git diff -M --name-status <range>` (or `gh pr diff <n>
-    --name-only`). Rename detection keeps moves from looking like copies.
-  - Project mode: the scope is `git ls-files <paths>` (the whole repository if no paths), minus generated
-    code, golden files and snapshots, vendored code, lock files and migrations.
+- **Diff mode — normalise to an explicit range** before running any diff command:
+  - A range is used as given.
+  - A branch `<b>` becomes `<default>...<b>`, with `<default>` from
+    `git symbolic-ref refs/remotes/origin/HEAD --short`. (`git diff <b>` alone compares against the working
+    tree, so a checked-out branch would look empty.)
+  - `pr:<n>`: read `gh pr view <n> --json baseRefName,baseRefOid,headRefOid`, make both commits available
+    with `git fetch origin <baseRefName> pull/<n>/head` (fetching touches refs and objects, never the
+    working tree), and use `<baseRefOid>...<headRefOid>`.
+
+  Then resolve the changed files with `git diff -M --name-status <range>`. Rename detection keeps moves from
+  looking like copies.
+- **Source.** In diff mode the source is the range's head commit. Note whether the checkout matches it
+  (`git rev-parse HEAD` equals it and `git status --porcelain` is empty). If not, **don't switch the
+  user's checkout**: pass the head commit as `source:` and every dispatch reads through it
+  (`git show`/`git grep <commit>`). In project mode the source is the working tree.
+- Project mode: the scope is `git ls-files <paths>` (the whole repository if no paths), minus generated
+  code, golden files and snapshots, vendored code, lock files and migrations.
 - **Empty scope — stop.** If a path matches no tracked files, or the range has an empty diff, say exactly
   that and stop. Never report an empty scope as clean.
 - **Unrecognised token — stop and ask.** If any argument doesn't match the forms above (`max-shard:4`,
   `--parallel`, `models:opus`, a path that is really a typo), name it and ask. Don't guess.
 
-State the resolved mode and scope before dispatching anything.
+State the resolved mode, range and source before dispatching anything.
 
 ## 2. Choose the model(s)
 
@@ -97,7 +110,8 @@ and anchors findings on.
 Dispatch `experimental:duplication-hunter` once per shard, on the model chosen for it, with:
 
 ```
-scope: <the resolved range, PR or paths>
+scope: <the resolved range, or the paths>
+source: <the range's head commit | working tree>
 mode: <diff | project>
 area: <this shard's paths>            (omit for a single-shard run)
 inventory: yes
@@ -114,12 +128,16 @@ Single-shard runs skip this step.
 2. Group rows from **different** shards that describe the same capability — matching by plain-words name,
    shared key literals, similar entry-point names, or the same dependencies.
 3. For each group not already covered by a finding, dispatch one targeted verification instance of
-   `experimental:duplication-hunter`:
+   `experimental:duplication-hunter`. Keep the run's original scope, source and mode — switching to project
+   mode would admit pre-existing duplication and lose the range that tells whether documentation predates
+   the change:
 
    ```
-   scope: <the entry points of every row in the group>
-   mode: project
-   Question: do these provide the same capability? Report it as a finding if so.
+   scope: <the same resolved range or paths as the shards>
+   source: <the same source as the shards>
+   mode: <the same mode as the shards>
+   focus: <the entry points of every row in the group>
+   question: do these provide the same capability? Report it as a finding if so.
    ```
 
 This step is what finds architectural duplication across distant folders, or across shards of one large
@@ -151,7 +169,8 @@ diff.
   | `intentional` | **Suggestion** |
 
 - **Verify independently.** Read the cited lines of every finding — at minimum every cross-shard one and
-  every single-dispatch one. Confirm the quoted evidence is really there and that the recommended direction
+  every single-dispatch one — from the same source the dispatches used (`git show <commit>:<path>` when the
+  checkout doesn't match). Confirm the quoted evidence is really there and that the recommended direction
   doesn't break a cited layering rule. Mark each `[verified: what you checked]` or
   `[unverified: reason]`. Drop only findings you actively disconfirmed.
 
@@ -160,7 +179,7 @@ diff.
 ```markdown
 # Duplication Hunter Report
 
-Mode: <diff | project> · Scope: <range or paths> · Shards: <n>
+Mode: <diff | project> · Scope: <range or paths> · Source: <commit or working tree> · Shards: <n>
 
 <roll-call table>
 

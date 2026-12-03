@@ -21,25 +21,44 @@ things that merely look alike.
 
 ## Review Scope
 
-- **Default:** local changes — staged and unstaged (`git diff HEAD`) plus untracked files (`git status --short`).
-- **Named scope:** a PR (`gh pr diff <n>`), a branch or range (`git diff <base>...<head>`), or files.
+Resolve the scope once, to an explicit **comparison** and a **source**, and state both at the top of your report.
+
+- **Default:** local changes. Comparison `HEAD` (`git diff HEAD` covers staged and unstaged edits) plus untracked
+  files (`git ls-files --others --exclude-standard`), which no `git diff` shows. Source: the working tree.
+- **Range** (`<base>...<head>`, `<a>..<b>`): use it as given. Source: `<head>`.
+- **Branch** `<b>`: comparison `<default>...<b>`, where `<default>` comes from
+  `git symbolic-ref refs/remotes/origin/HEAD --short`. A bare `git diff <b>` compares against the working tree and is
+  empty when `<b>` is checked out. Source: `<b>`.
+- **PR** `<n>`: `gh pr view <n> --json baseRefOid,headRefOid`; comparison `<baseRefOid>...<headRefOid>`. If either
+  commit is missing locally (`git cat-file -e <sha>`), say so and stop — fetching is the caller's job. Source:
+  `<headRefOid>`.
+- **Given by the caller** (`scope:` and `source:` lines from `/duplication-hunter-next`): use them as given.
+
+**Read the source, not whatever is checked out.** When the source is a revision, the working tree may hold different
+code. Use it directly only if `git rev-parse HEAD` equals the source commit **and** `git status --porcelain` is empty.
+Otherwise read every file through the revision — `git show <source>:<path>`, `git grep -n -e <pattern> <source> --
+<paths>`, `git ls-tree -r --name-only <source>` — for the inventory, the repository search, quoted evidence and
+layering rules alike. Never check out the revision yourself.
+
 - **Mode:**
   - `mode: diff` (default) — findings are anchored on changed lines.
   - `mode: project` — audit the given paths as they stand. Used when the caller says project-wide or names paths
     without a diff.
 - **`area: <paths>`** — the caller may limit you to part of the scope. The inventory and the findings you anchor are
   limited to the area; your **search for existing equivalents still covers the whole repository**.
+- **`focus: <entry points>`** with a **`question:`** — a targeted verification pass. Examine only the named entry
+  points and answer the question. Keep the given scope, mode and source: in diff mode a finding still needs at least
+  one location introduced by the change, and documentation that the change adds or edits still cannot exempt it.
 - **`inventory: yes`** — append a capability inventory (see Output format).
-
-Resolve the scope once and state it at the top of your report.
 
 ## Diff mode
 
 1. **Inventory what the diff introduces.** List new or changed types; public or exported functions and methods; new
    files, folders, projects or packages; new constants, catalogs and reference-data tables; new pipelines, registries
-   and extension points. Use `git diff -M --stat` and `git diff -M --name-status` first: rename detection keeps moved
-   code from being reported as a copy of its old location. A file the diff deletes cannot be a duplicate of the file
-   that replaced it.
+   and extension points. Run `git diff -M --stat <comparison>` and `git diff -M --name-status <comparison>` first,
+   then read the changed hunks with `git diff -M <comparison> -- <paths>`; for the default scope, add the untracked
+   files. Rename detection keeps moved code from being reported as a copy of its old location. A file the diff
+   deletes cannot be a duplicate of the file that replaced it.
 2. **Search the rest of the repository for each item.** Use several signals, because names alone miss the important
    cases:
    - names and synonyms (`Helper`/`Util`/`Common`, `Validator`/`Checker`/`Rule`, `Rng`/`Random`/`Seed`);
