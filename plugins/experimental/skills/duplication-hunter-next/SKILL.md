@@ -45,9 +45,11 @@ because duplication between distant folders is invisible to any single instance.
   - A branch `<b>` becomes `<default>...<b>`, with `<default>` from
     `git symbolic-ref refs/remotes/origin/HEAD --short`. (`git diff <b>` alone compares against the working
     tree, so a checked-out branch would look empty.)
-  - `pr:<n>`: read `gh pr view <n> --json baseRefName,baseRefOid,headRefOid`, make both commits available
-    with `git fetch origin <baseRefName> pull/<n>/head` (fetching touches refs and objects, never the
-    working tree), and use `<baseRefOid>...<headRefOid>`.
+  - `pr:<n>`: resolve the repository `gh` targets once — `gh repo view --json nameWithOwner,url` — and use
+    it for both the metadata and the fetch, since `origin` may be a fork. Read
+    `gh pr view <n> -R <nameWithOwner> --json baseRefName,baseRefOid,headRefOid`, make both commits
+    available with `git fetch <url> <baseRefName> pull/<n>/head` (fetching touches refs and objects, never
+    the working tree), and use `<baseRefOid>...<headRefOid>`.
 
   Then resolve the changed files with `git diff -M --name-status <range>`. Rename detection keeps moves from
   looking like copies.
@@ -56,7 +58,9 @@ because duplication between distant folders is invisible to any single instance.
   user's checkout**: pass the head commit as `source:` and every dispatch reads through it
   (`git show`/`git grep <commit>`). In project mode the source is the working tree.
 - Project mode: the scope is `git ls-files <paths>` (the whole repository if no paths), minus generated
-  code, golden files and snapshots, vendored code, lock files and migrations.
+  code, golden files and snapshots, vendored code, lock files and migrations. Run it from the repository
+  root (`git rev-parse --show-toplevel`) after converting the caller's paths to root-relative ones —
+  `git ls-files` run from a subdirectory lists only that subdirectory.
 - **Empty scope — stop.** If a path matches no tracked files, or the range has an empty diff, say exactly
   that and stop. Never report an empty scope as clean.
 - **Unrecognised token — stop and ask.** If any argument doesn't match the forms above (`max-shard:4`,
@@ -184,10 +188,18 @@ Mode: <diff | project> · Scope: <range or paths> · Source: <commit or working 
 <roll-call table>
 
 ## Important (reuse)
-- [LEVEL] <title> — <locations> — <one-line recommendation> [verified: ...]
+
+### [LEVEL] <title> — confidence <N>, kind reuse, effort <S|M> [verified: ...]
+- **Locations:** `path/a:12-48` (introduced) · `path/b:30-71` (existing)
+- **Evidence:** `path/a:20`: `<quoted line>` — `path/b:41`: `<quoted line>`; <shared structure or call sequence>
+- **Recommendation:** <one line: use the existing copy, and how>
 
 ## Suggestions (consolidation — needs design decision; intentional)
-- [ARCHITECTURAL] <capability> — <locations> — Canonical / Direction / Effort [verified: ...]
+
+### [ARCHITECTURAL] <capability> — confidence <N>, kind <consolidation|intentional>, effort <S|M|L> [verified: ...]
+- **Locations:** <every location, as above>
+- **Evidence:** <the quoted evidence at every location, carried over from the dispatch>
+- **Recommendation:** Canonical / Direction / Intent / Effort
 
 ## Suggested order of work
 1. <cheapest high-value reuse first; consolidations that unblock others next>

@@ -21,7 +21,9 @@ things that merely look alike.
 
 ## Review Scope
 
-Resolve the scope once, to an explicit **comparison** and a **source**, and state both at the top of your report.
+Resolve the scope once, to an explicit **comparison** and a **source**, and state both at the top of your report. Run
+every git command from the repository root (`git rev-parse --show-toplevel`), with root-relative paths: from a
+subdirectory, `git ls-files`, `git grep` and `git ls-tree` see only that subdirectory.
 
 - **Default:** local changes. Comparison `HEAD` (`git diff HEAD` covers staged and unstaged edits) plus untracked
   files (`git ls-files --others --exclude-standard`), which no `git diff` shows. Source: the working tree.
@@ -29,9 +31,9 @@ Resolve the scope once, to an explicit **comparison** and a **source**, and stat
 - **Branch** `<b>`: comparison `<default>...<b>`, where `<default>` comes from
   `git symbolic-ref refs/remotes/origin/HEAD --short`. A bare `git diff <b>` compares against the working tree and is
   empty when `<b>` is checked out. Source: `<b>`.
-- **PR** `<n>`: `gh pr view <n> --json baseRefOid,headRefOid`; comparison `<baseRefOid>...<headRefOid>`. If either
-  commit is missing locally (`git cat-file -e <sha>`), say so and stop — fetching is the caller's job. Source:
-  `<headRefOid>`.
+- **PR** `<n>`: `gh pr view <n> --json baseRefOid,headRefOid` (add `-R <owner/repo>` when the caller names the
+  repository); comparison `<baseRefOid>...<headRefOid>`. If either commit is missing locally
+  (`git cat-file -e <sha>`), say so and stop — fetching is the caller's job. Source: `<headRefOid>`.
 - **Given by the caller** (`scope:` and `source:` lines from `/duplication-hunter-next`): use them as given.
 
 **Read the source, not whatever is checked out.** When the source is a revision, the working tree may hold different
