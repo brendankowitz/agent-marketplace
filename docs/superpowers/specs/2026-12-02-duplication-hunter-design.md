@@ -83,7 +83,8 @@ The promotion path is described under "Promotion" below.
   - No `model:` field; the skill chooses the model at dispatch time.
 - **Skill conventions:** frontmatter `name: duplication-hunter-next` and a `description`; the `> **Experimental.**`
   callout at the top; a row in the experimental README's "Currently in flight" table.
-- **Version:** experimental `0.7.0` → `0.8.0`, with the description unchanged, in `plugins/experimental/plugin.json`,
+- **Version:** experimental `0.7.0` → `0.8.0` as planned; main reached `0.8.1` first, so it ships as
+  `0.9.0`, with the description unchanged, in `plugins/experimental/plugin.json`,
   `plugins/experimental/.claude-plugin/plugin.json`, `.github/plugin/marketplace.json` and
   `.claude-plugin/marketplace.json`. Mention the new agent and skill in the root `README.md` experimental row.
 - **No downloads:** no clone detector, no `npx` (B4).
