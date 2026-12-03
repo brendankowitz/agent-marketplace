@@ -37,7 +37,7 @@ it covers deliverable PRs; in `feature-pr`, it can merge internal component PRs 
 never the final feature PR. That PR is handed to the human for review.
 
 ```text
-Use the multi-session-pr-next skill. You are the parent session.
+Use the multi-session-pr-next skill and read its parent.md in full. You are the parent session.
 
 Fix GitHub issue [#N] in [owner/repo] using local child sessions.
 Delivery mode: [feature-pr | product-outcome].
@@ -101,8 +101,10 @@ It is a safety net under the wake-ups from messages and idle notifications.
 Clear it once the scope is Done and nothing granted is left to wait for (§10).
 
 ```text
-multi-session-pr-next check-in for issue [#N] in [owner/repo]. Re-read
-./agent-working/multi-session-[N]/ledger.md, run get_sessions_status for the
-roster, and run the skill's parent loop (§7), or its §10 step 4 once the
-scope is Done. If nothing is actionable, end the turn.
+multi-session-pr-next check-in for issue [#N] in [owner/repo]. After a
+compaction, or if you are unsure you hold the skill's SKILL.md and parent.md in
+full, follow the first line of ./agent-working/multi-session-[N]/ledger.md;
+otherwise re-read the ledger by range until "End of ledger.". Then run
+get_sessions_status for the roster, and run parent.md's parent loop (§7), or
+its §10 step 4 once the scope is Done. If nothing is actionable, end the turn.
 ```
