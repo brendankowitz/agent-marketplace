@@ -1,7 +1,7 @@
 {
   "name": "review",
   "description": "Well-Architected reviews (full, security, reliability, performance) and technical PR review, backed by the well-architected-agent.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Brendan Kowitz",
     "url": "https://github.com/brendankowitz"
