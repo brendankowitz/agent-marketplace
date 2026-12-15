@@ -1,18 +1,21 @@
 <#
 .SYNOPSIS
-    Summarizes a Stryker.NET mutation-report.json for test-suite curation.
+    Summarizes a Stryker-schema mutation-report.json (Stryker.NET, or Mutato --json) for
+    test-suite curation.
 
 .DESCRIPTION
     Reports surviving and uncovered mutants with their source lines, tests that kill no
     mutants, and tests whose kill set is contained in another test's kill set. Also prints
     status counts, the score (killed / tested; Timeout counts as killed; Ignored, CompileError,
-    RuntimeError and Pending are excluded), a PARTIAL-scope notice and a missing --disable-bail
-    warning. When a baseline report is supplied, lists mutants the baseline killed that are no
-    longer killed.
+    RuntimeError and Pending are excluded), a PARTIAL-scope notice for scoped Stryker runs, and
+    Mutato's unverified survivors (written as Ignored with a reason starting "unverified").
+    When a baseline report is supplied, lists mutants the baseline killed that are no longer
+    killed.
 
-    The kill matrix is only complete when Stryker ran with --disable-bail; otherwise each
-    killed mutant records just the first failing test. The two redundancy sections are
-    withheld when the report cannot support them (no test data, bail-mode data, partial scope).
+    The kill matrix is only complete when Stryker ran with --disable-bail; otherwise, and always
+    for Mutato, each killed mutant records just one failing test. The two redundancy sections
+    are withheld when the report cannot support them (no test data, single-killer data, partial
+    scope).
 
     Tests with identical kill sets cover each other; only the lexically later one is listed,
     so removing every listed test keeps one of each group. Review the list before deleting.
@@ -23,18 +26,19 @@
     Path to the current mutation-report.json.
 
 .PARAMETER BaselinePath
-    Optional mutation-report.json from an earlier run over the same source and scope.
+    Optional mutation-report.json from an earlier run of the same engine over the same source
+    and scope.
 
 .PARAMETER Top
     Maximum items to print per section. Defaults to 50.
 
 .NOTES
     Exit codes: 0 = summary printed, no lost kills; 1 = lost kills versus the baseline (a
-    verdict); 2 = the script could not produce a trustworthy summary (a missing, malformed,
-    empty or stale report). Exit 2 is not a verdict: read the message and fix the run.
+    verdict); 2 = the script could not produce a trustworthy summary (a missing, malformed or
+    empty report or baseline). Exit 2 is not a verdict: read the message and fix the run.
 
 .EXAMPLE
-    ./Get-MutationSummary.ps1 -ReportPath StrykerOutput/run/reports/mutation-report.json
+    ./Get-MutationSummary.ps1 -ReportPath <out>/run-before/reports/mutation-report.json
 #>
 #Requires -Version 7.0
 [CmdletBinding()]
@@ -70,7 +74,7 @@ function Read-Report([string]$path) {
 
     $report = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
     if (-not $report.PSObject.Properties['files']) {
-        throw "Not a Stryker mutation-report.json (no 'files'): $path"
+        throw "Not a Stryker-schema mutation-report.json (no 'files'): $path"
     }
 
     return $report
@@ -246,13 +250,15 @@ function Invoke-Summary {
     $report = Read-Report $ReportPath
     $mutants = @(Get-Mutants $report)
     if ($mutants.Count -eq 0) {
-        throw "Report contains no mutants: $ReportPath. Check -p, the scope flags and that Stryker finished."
+        throw "Report contains no mutants: $ReportPath. Check the target project, the scope flags and that the run finished."
     }
 
     $unknown = @($mutants | Where-Object { $_.Status -notin $KnownStatuses } | Select-Object -ExpandProperty Status -Unique)
     $tested = @($mutants | Where-Object { $_.Status -notin $UntestedStatuses })
     if ($tested.Count -eq 0) {
-        throw "Report contains no tested mutants (all Ignored, CompileError, RuntimeError or Pending): $ReportPath"
+        $unverifiedCount = @($mutants | Where-Object { $_.Status -eq 'Ignored' -and $_.Reason -like 'unverified*' }).Count
+        $hint = if ($unverifiedCount -gt 0) { " $unverifiedCount are Mutato unverified survivors; treat them as possible gaps." } else { '' }
+        throw "Report contains no tested mutants (all Ignored, CompileError, RuntimeError or Pending): $ReportPath.$hint"
     }
 
     $killed = @($tested | Where-Object { $_.Status -in $KilledStatuses })
@@ -284,9 +290,15 @@ function Invoke-Summary {
     $shownGaps = @($gaps | Select-Object -First $Top)
     Write-Section 'Survived and NoCoverage mutants' @(Format-Gaps $shownGaps) $gaps.Count
 
+    # Mutato writes a first-touch survivor it could not confirm as Ignored, so it is not scored.
+    $unverified = @($mutants | Where-Object { $_.Status -eq 'Ignored' -and $_.Reason -like 'unverified*' } | Sort-Object File, Line, Column)
+    if ($unverified.Count -gt 0) {
+        Write-Section 'Unverified survivors (Ignored, not scored)' @(Format-Gaps @($unverified | Select-Object -First $Top)) $unverified.Count
+    }
+
     $reason = if (-not $hasTestNames) { "the report has no 'testFiles', so tests cannot be named" }
         elseif (-not $hasKillData) { 'killed mutants record no killing tests' }
-        elseif ($maxKillers -le 1) { 'no mutant has more than one killer: either Stryker ran without --disable-bail, or each mutant really has one killer (coveredBy is empty, so the report cannot tell which)' }
+        elseif ($maxKillers -le 1) { 'no mutant has more than one killer: either the run recorded only the first killer (Stryker without --disable-bail, or Mutato), or each mutant really has one killer' }
         elseif ($isScoped) { 'the run was partial, and a test may kill mutants outside the scope' }
 
     if ($reason) {
@@ -322,6 +334,10 @@ try {
 
     if ($BaselinePath) {
         $baseline = @(Get-Mutants (Read-Report $BaselinePath))
+        if (@($baseline | Where-Object { $_.Status -notin $UntestedStatuses }).Count -eq 0) {
+            throw "Baseline contains no tested mutants, so it is not usable: $BaselinePath"
+        }
+
         $baselineKilled = @($baseline | Where-Object { $_.Status -in $KilledStatuses })
         if ($baselineKilled.Count -eq 0) {
             throw "Baseline has no killed mutants, so nothing can be compared: $BaselinePath"
@@ -331,7 +347,7 @@ try {
         foreach ($mutant in $mutants) { $currentKeys[$mutant.Key] = $true }
         $matched = @($baselineKilled | Where-Object { $currentKeys.ContainsKey($_.Key) }).Count
         if ($matched -eq 0) {
-            throw "No baseline mutant matches the current report by file, location and mutation. Different project, scope or source? ($BaselinePath)"
+            throw "No baseline mutant matches the current report by file, location and mutation. Different engine, project, scope or source? ($BaselinePath)"
         }
 
         Write-Output ''
