@@ -212,7 +212,8 @@ New-Item -ItemType Directory -Force <out> | Out-Null
   the user's cache (outside the repository); that is fine for a quick exploratory run.
 - Mutato reports a survivor in first-touch code (a static initializer or one-time setup) that it
   could not confirm as `Ignored` with the reason `unverified: Survived`. The summary lists these
-  separately; treat them as possible gaps.
+  separately; treat them as possible gaps. If the report has no scored mutants at all, it still
+  lists them, then prints no score and exits 2.
 - Its detached-run commands (`--detach`, `status`, `survivors`, `mutant`, `recheck`) and its
   `mcp` server keep run state under `.mutato/runs/` in the current directory. Use them only when
   the repository already has a `.mutato/` folder or the user agrees.

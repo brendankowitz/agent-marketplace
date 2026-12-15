@@ -255,9 +255,15 @@ function Invoke-Summary {
 
     $unknown = @($mutants | Where-Object { $_.Status -notin $KnownStatuses } | Select-Object -ExpandProperty Status -Unique)
     $tested = @($mutants | Where-Object { $_.Status -notin $UntestedStatuses })
+    # Mutato writes a first-touch survivor it could not confirm as Ignored, so it is not scored.
+    $unverified = @($mutants | Where-Object { $_.Status -eq 'Ignored' -and $_.Reason -like 'unverified*' } | Sort-Object File, Line, Column)
     if ($tested.Count -eq 0) {
-        $unverifiedCount = @($mutants | Where-Object { $_.Status -eq 'Ignored' -and $_.Reason -like 'unverified*' }).Count
-        $hint = if ($unverifiedCount -gt 0) { " $unverifiedCount are Mutato unverified survivors; treat them as possible gaps." } else { '' }
+        $hint = ''
+        if ($unverified.Count -gt 0) {
+            # No score is possible, but these are still possible gaps, so list them before failing.
+            Write-Section 'Unverified survivors (Ignored, not scored)' @(Format-Gaps @($unverified | Select-Object -First $Top)) $unverified.Count
+            $hint = " $($unverified.Count) are Mutato unverified survivors, listed above; treat them as possible gaps."
+        }
         throw "Report contains no tested mutants (all Ignored, CompileError, RuntimeError or Pending): $ReportPath.$hint"
     }
 
@@ -290,8 +296,6 @@ function Invoke-Summary {
     $shownGaps = @($gaps | Select-Object -First $Top)
     Write-Section 'Survived and NoCoverage mutants' @(Format-Gaps $shownGaps) $gaps.Count
 
-    # Mutato writes a first-touch survivor it could not confirm as Ignored, so it is not scored.
-    $unverified = @($mutants | Where-Object { $_.Status -eq 'Ignored' -and $_.Reason -like 'unverified*' } | Sort-Object File, Line, Column)
     if ($unverified.Count -gt 0) {
         Write-Section 'Unverified survivors (Ignored, not scored)' @(Format-Gaps @($unverified | Select-Object -First $Top)) $unverified.Count
     }
