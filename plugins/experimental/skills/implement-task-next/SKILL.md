@@ -275,19 +275,35 @@ the ledger is the only place it survives.
 
    **Mutation check (optional, .NET).** When a sub-task adds or changes tests
    for meaningful logic in C# code, and the `mutation-coverage-next` skill is
-   available, tell the implementer to run it scoped to the changed production
-   code once the tests pass. It should kill surviving mutants that reflect
-   real behavior and record equivalent mutants, so the tests stay "just
-   enough" and check meaningful logic. A scoped run cannot prove a test is
-   redundant: the implementer reports any new tests that killed nothing in
-   scope instead of deleting them. Pruning requires the skill's
-   whole-project run, so leave it out of the sub-task unless the plan asks
-   for it. If the repository lacks the skill's setup (pinned `dotnet-stryker`
-   or a `## Mutation Testing` profile), the implementer skips the check and
-   reports it instead of installing tools. Skip the check for non-.NET code,
-   wiring-only or trivial changes, and excluded test projects (E2E,
-   integration, container). The implementer reports the mutation score and
-   any remaining survivors with its test output.
+   available, decide whether the implementer runs a scoped mutation check
+   once the tests pass:
+
+   - **The repository has a `## Mutation Testing` profile:** ask for the
+     check and have the implementer follow the profile.
+   - **No profile:** use your judgement, and record the decision and reason
+     in the ledger. Ask for a lightweight check when the change carries logic
+     that tests easily under-assert (branches and boundary conditions,
+     arithmetic, parsing or validation, state transitions, security or
+     tenancy checks) and its tests are fast unit tests. Skip it when the
+     tests already pin the behavior tightly or a run would be slow. The
+     implementer derives the target and test project from the files it
+     changed and, as the skill does by default, changes no repository
+     configuration. It also adds no Stryker disable comments: it lists
+     equivalent mutants in its report instead.
+
+   The implementer runs the skill scoped to the changed production code. It
+   kills surviving mutants that reflect real behavior and records equivalent
+   mutants: with Stryker disable comments when it follows a profile and the
+   finding came from Stryker, otherwise in its report. This keeps the tests
+   "just enough" and checking meaningful logic. A scoped run cannot prove a
+   test is redundant, so the implementer deletes no tests. Pruning requires
+   the skill's whole-project run, so leave it out of the sub-task unless the
+   plan asks for it. If the tool cannot run (no network for
+   `dnx`, a red baseline), the implementer reports that rather than fixing
+   the environment. Skip the check for non-.NET code, wiring-only or trivial
+   changes, and E2E, integration or container test projects. The
+   implementer reports the mutation score and any remaining survivors with
+   its test output.
 3. **Handle the report:**
    - **DONE** → review
    - **DONE_WITH_CONCERNS** → read them; correctness/scope concerns get
