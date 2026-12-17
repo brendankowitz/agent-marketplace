@@ -14,14 +14,18 @@ Move an implemented ADR from feature folder to `docs/adr/` as accepted documenta
 
 ## Instructions
 
-1. **Verify implementation is complete**: The feature described in the ADR should be implemented and working
+1. **Verify implementation is complete**: The feature described in the ADR should be implemented and working.
+   Every `confirmed` invariant whose **Verified by** is a test should have one that would fail if
+   the invariant broke; name each test. Report any invariant without one, and any still
+   `proposed`, and ask the user whether to accept anyway.
 
 2. **Read the proposed ADR** from `docs/features/{feature-name}/{adr-filename}.md`
 
 3. **Final trim pass** - Remove any content that's not needed for documentation:
    - No implementation notes or TODOs
    - No phase tracking or status checklists
-   - Keep only: Context, Decision, Consequences
+   - Keep only: Context, Decision, Invariants, Consequences
+   - Drop invariants still marked `proposed`; keep the `confirmed` ones
    - Ensure it's concise (fits on one screen ideally)
 
 4. **Update status**:

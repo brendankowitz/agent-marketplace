@@ -55,6 +55,7 @@ When analyzing ADR documents, you will:
 - Note optional features (MAY, OPTIONAL)
 - Extract technical specifications (versions, configurations, patterns)
 - Identify success criteria and acceptance tests
+- Extract the Invariants table: each invariant becomes an acceptance criterion that names the test that must enforce it
 
 ### Phase 3: Task Breakdown
 For each requirement, create:
@@ -71,6 +72,7 @@ When checking existing code:
 - Verify architectural patterns are followed correctly
 - Check for proper error handling and edge cases
 - Ensure logging, testing, and documentation are present
+- For each confirmed invariant, find the test that would fail if it broke; report invariants with none
 - Validate against project coding standards
 
 ## Output Format

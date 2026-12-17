@@ -30,6 +30,7 @@ Start by creating a dedicated feature space. This encourages isolated experiment
 ### 2. Decision Making ⚖️
 Once investigations yield a clear path, formalize it using Architecture Decision Records (ADRs).
 - **`create ADR for {feature}`**: Synthesizes successful investigations into a **Proposed** ADR.
+- **Invariants**: Investigations and ADRs carry an Invariants table: rules that must always hold, written as behavior and confirmed by a person. Implementation tests each one, and `accept ADR` checks that every confirmed invariant has a test.
 - **`reject investigation {topic} for {feature}`**: Formally rejects an investigation path with rationale (crucial for future context).
 
 ### 3. Implementation & Iteration 🛠️

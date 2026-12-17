@@ -596,6 +596,11 @@ and error retries only to active children, or to an outstanding release.
   Route independent work first, then `ask_user` once with the decision needed,
   your recommendation, alternatives, consequences and what can still proceed.
   The parent pauses while waiting; silence is not approval.
+- **`BLOCKED(invariants)` is a domain question.** Answer from the kickoff's
+  `Invariants:` line, an ADR or the issue when they settle it, and record the
+  source. Otherwise the invariants are the human's call: batch every child's
+  open invariant questions into one `ask_user` with the proposals attached.
+  Never confirm a child's proposal on inference alone.
 - **Time pressure.** Report the state and an honest ETA. The gates don't loosen.
   Only the human can authorize a named exception, such as integrating X
   without Y's review. Record the exception verbatim in the ledger.

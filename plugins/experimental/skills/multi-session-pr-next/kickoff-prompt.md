@@ -45,6 +45,7 @@ Outcome: [observable result].
 Repository and target branch: [owner/repo, verified target branch].
 Boundaries: [non-goals, priorities, and limits not in the issue].
 Completion evidence: [observable acceptance checks on the final PR or target].
+Invariants: [ADR or file path, or the rules themselves, each confirmed by you | none: reason | analyse and ask me].
 Own staffing, review routing and engineering decisions within those bounds.
 Use at most [4] concurrent children.
 Stack: [ask me once at startup | use the recommended stack | overrides: ...] (§2b);

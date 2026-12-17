@@ -3,7 +3,7 @@ name: create-investigation
 description: >
   Add an investigation exploring one approach within a feature area.
   Use when user says "investigate {topic} for {feature-name}" or "create investigation {feature-name} {topic}".
-  Creates investigation file with approach, tradeoffs, alignment checklist, and evidence sections.
+  Creates investigation file with approach, tradeoffs, invariants, alignment checklist, and evidence sections.
 ---
 
 # Create Investigation
@@ -34,6 +34,14 @@ Add an investigation exploring one approach within a feature area.
 |------|------|
 | {benefit} | {drawback} |
 
+## Invariants
+Rules that must always hold if this approach ships: observable behavior, not implementation.
+Each one should be checkable, so that a test could fail if it broke.
+
+| ID | Invariant | Status |
+|----|-----------|--------|
+| INV-1 | {e.g. A payment is captured at most once per order, even when the request is retried} | proposed |
+
 ## Alignment
 
 - [ ] Follows architectural layering rules
@@ -54,10 +62,24 @@ Add an investigation exploring one approach within a feature area.
    - Look for prior art in similar systems if applicable
    - Document findings in Evidence section
 
-4. **Generate alternatives** (quint-style): If this is the first investigation for a feature, briefly note 2-3 other approaches worth investigating. These become future investigation candidates.
+4. **Propose invariants**: Draft the rules this approach must never break, from the feature's
+   goal, specs, existing code and its tests. Prefer business rules ("a refund never exceeds
+   the captured amount") over technical ones ("the cache is warm"), and sentences a test
+   could fail on over aspirations ("the service is robust"). Mark every one you write
+   `proposed`; only a person marks one `confirmed`. Ask the user to confirm, edit or strike
+   them. If none apply (pure tooling, docs, a mechanical refactor), write `None: {reason}`.
 
-5. **Update `readme.md`**: Add row to Investigations table with status "In Progress"
+5. **Generate alternatives** (quint-style): If this is the first investigation for a feature, briefly note 2-3 other approaches worth investigating. These become future investigation candidates.
+
+6. **Update `readme.md`**: Add row to Investigations table with status "In Progress"
 
 ## Naming Convention
 
 Use kebab-case for investigation topics: `eager-loading`, `strategy-pattern`, `channel-based`
+
+## Why invariants
+
+Invariants are the part of correctness a model cannot infer reliably: they are domain
+decisions. Written here, they flow into the ADR, the implementer's brief and the reviewer's
+checklist (`implement-task-next`), and they are what property-based tests are generated
+from (`property-hunt-next`).
