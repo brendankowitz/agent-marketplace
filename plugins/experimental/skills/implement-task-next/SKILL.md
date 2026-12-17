@@ -345,6 +345,13 @@ Resume when the dispatcher answers, appending `confirmed — dispatcher: <who co
 `waived — <who>: <reason>`. If you cannot tell
 whether a person is available to answer you, treat yourself as a subagent.
 
+**On either path, write the outcome before any dispatch it unblocks.** Rewrite
+`./agent-working/<task-slug>/invariants.md` with the final set, edits included, each with
+its ID, sentence, source (`user`, `dispatcher: <who>`, or the document) and the sub-tasks it
+applies to; drop struck proposals. For a waiver, the file records who waived, their words,
+and the sub-tasks that proceed without invariants. Implementers and reviewers read this file,
+so it must exist and match the last `# invariants:` line.
+
 ### 5. Use them
 
 - **Implementer brief:** the invariants in scope, by ID, and the path to `invariants.md`.

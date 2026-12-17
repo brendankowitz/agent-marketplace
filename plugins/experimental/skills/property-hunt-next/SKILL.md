@@ -131,8 +131,9 @@ the files copied, `BASE`, `$WT`, the level and the arguments in `$RUN/run.md`.
 **One worktree per concurrent agent.** Parallel builds of one project collide on `bin/` and
 `obj/`, and one agent's half-written test breaks another's compile. Give each hunter group
 `$WT/hunt-<group>` and each verifier `$WT/verify-<n>`, all created detached at `BASE`. At
-`quick` and `standard`, where agents run one after another, `$WT/base` alone is enough. A
-verifier gets the hunter's tests by applying that hunter's patch (Step 5) to its own worktree.
+`quick` and `standard` a single hunter may use `$WT/base`, but **every verifier gets a fresh,
+clean worktree at `BASE`** (at `quick`, the parent too): it applies the hunter's patch
+(Step 5), which would conflict with tests already present.
 
 ### 1. Gather invariants
 
@@ -156,7 +157,8 @@ under "Unconfirmed property" until a person confirms the rule. If you are runnin
 subagent and cannot ask, hunt only `confirmed` ones and return the proposals to your
 dispatcher as questions.
 
-With `catalog`, stop here and report.
+With `catalog`, remove this run's worktrees as in Step 6 (keeping `catalog.md` and
+`run.md`), then stop and report.
 
 ### 3. Hunt
 
@@ -208,10 +210,17 @@ next run, so record them.
 ### 6. Report
 
 Write one file per `confirmed` fault to `$RUN/faults/NNN-<slug>.md` using
-[references/fault-report.md](references/fault-report.md). Combine the hunter patches into
-`$RUN/properties.patch` (apply them in order to one worktree at `BASE`, then
-`git add -A && git diff --cached --binary "$BASE"`), so the user can adopt the property tests
-by applying it to a checkout of `BASE`'s source commit. Then write `$RUN/report.md`:
+[references/fault-report.md](references/fault-report.md).
+
+Keep the raw `hunt-<group>.patch` files as evidence. Build the **adoptable**
+`$RUN/properties.patch` from them, holding only tests worth keeping in the suite: properties
+that held, and properties whose failures are `confirmed` faults (these fail until the fault
+is fixed, which is their point). Leave out tests for properties judged `property_wrong`,
+`unreachable_input` or `flaky`, and those still `needs_validation` or unconfirmed: apply the
+hunter patches in order to a fresh worktree at `BASE`, delete those tests (and any helpers
+only they use), check that it builds, then `git add -A && git diff --cached --binary "$BASE"`.
+List what was left out, and why, in the report. The user adopts the patch by applying it to
+a checkout of `BASE`'s source commit. Then write `$RUN/report.md`:
 
 ```markdown
 # Property Hunt: <target> @ <commit7>
