@@ -39,10 +39,19 @@ Keep faults deterministic: let the property's generator decide **which** fault h
 |---|---|---|
 | Time jumps forward, timers fire | `TimeProvider` injected | `FakeTimeProvider` (`Microsoft.Extensions.TimeProvider.Testing`): `Advance` or `SetUtcNow` move time forward and fire due timers |
 | Clock goes backwards or skews | `TimeProvider` injected | `FakeTimeProvider.AdjustTime` changes the clock without firing timers; `SetUtcNow` rejects going backwards |
-| Dependency throws, times out or returns an error | Polly v8 resilience pipeline | Polly's chaos strategies (formerly Simmy): `AddChaosFault`, `AddChaosLatency`, `AddChaosOutcome`, `AddChaosBehavior`, placed last in the pipeline. Use injection rate 1.0 with a generator that returns `null` (no fault) or a fault chosen by the property's generator |
+| Dependency throws, times out or returns an error | Polly v8 resilience pipeline | Polly's chaos strategies (formerly Simmy): `AddChaosFault`, `AddChaosLatency`, `AddChaosOutcome`, `AddChaosBehavior`, placed last in the pipeline. See below for keeping them deterministic |
 | HTTP dependency misbehaves | `HttpClient` from DI | A test `HttpMessageHandler` that returns generated status codes, delays, duplicate or reordered responses |
 | Message delivered twice or out of order | Message handler or bus abstraction | Feed the handler a generated delivery sequence directly |
 | I/O fails mid-write | A file-system abstraction (`System.IO.Abstractions` or the code's own) | A fake that throws or truncates at a generated point |
+
+**Deterministic Polly chaos.** Set `InjectionRate = 1.0` and decide per call with
+`EnabledGenerator`, which every chaos strategy has: it reads the property's script for this
+call (for example from the `ResilienceContext` or a test-owned queue of generated decisions)
+and returns `false` for "no fault". The strategy's own generator then returns which fault,
+outcome, delay or behavior the script chose. Do not rely on a generator returning "nothing"
+to mean no fault: that is documented for `FaultGenerator` (`null`) and the latency generator
+(`TimeSpan.Zero`), but not for the outcome or behavior strategies. Leave the random
+`InjectionRate` mechanics for live chaos experiments, not hunts.
 
 Code that calls `DateTime.UtcNow`, `new HttpClient()` or `File.*` directly has no seam.
 Report it as a testability finding; do not refactor production code during a hunt.
