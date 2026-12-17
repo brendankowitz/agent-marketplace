@@ -7,7 +7,7 @@ only when every check below passes.
 ## Inputs
 
 - The candidate files you are assigned, `catalog.md`, the run directory, your own worktree
-  (at `BASE`, used by no other agent) and the hunter's patch. Apply the patch to your
+  (at the run's `SETUP` commit, used by no other agent) and the hunter's patch. Apply the patch to your
   worktree first (`git apply`).
 - The invariant sources (ADR, investigation or `invariants.md`).
 

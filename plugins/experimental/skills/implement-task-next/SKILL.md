@@ -289,7 +289,10 @@ invariant that is:
 - **Consistent**: no two contradict, and none contradicts the plan.
 
 If they suffice, write them to `./agent-working/<task-slug>/invariants.md` (ID, sentence,
-source, and the sub-tasks they apply to), add the header line, and continue.
+source, **verified by**, and the sub-tasks they apply to), add the header line, and continue.
+**Verified by** comes from the ADR's column when there is one: `property test`,
+`example test`, `type or schema`, or `review only`. Invariants from other sources default to
+a test.
 
 The `# invariants:` header line takes one of four forms. Each change of state **appends** a
 new line; the last one wins, as with `# models:`.
@@ -355,7 +358,9 @@ so it must exist and match the last `# invariants:` line.
 ### 5. Use them
 
 - **Implementer brief:** the invariants in scope, by ID, and the path to `invariants.md`.
-  Each one gets a test that would fail if it broke. When an invariant quantifies over inputs
+  Each one verified by a test gets a test that would fail if it broke; one verified by
+  `type or schema` gets that type or constraint, and one verified by `review only` gets
+  nothing extra beyond the reviewer's check. When a tested invariant quantifies over inputs
   or sequences ("for any", "at most once", "never"), prefer a property-based test using the
   library the test project already references (FsCheck, CsCheck, Hegel, Hypothesis,
   fast-check and so on). Adding a new test dependency is the plan's or the user's call: without
@@ -435,9 +440,10 @@ the ledger is the only place it survives.
 4. **Review** — dispatch a reviewer with the `BASE..HEAD` diff written to
    `./agent-working/<task-slug>/task-<N>-review.diff` and the path to
    `invariants.md`. It must return a spec-compliance verdict, a quality verdict, and
-   an invariant verdict: each in-scope invariant has a test that would fail if it
-   broke, and nothing in the diff violates one. A missing or toothless invariant
-   test is Important. Don't pre-judge findings
+   an invariant verdict: each in-scope invariant is enforced the way `invariants.md`
+   says (a test that would fail if it broke, or the named type or schema constraint),
+   and nothing in the diff violates one, `review only` ones included. A missing or
+   toothless enforcement is Important. Don't pre-judge findings
    ("don't flag X") — let it raise them and adjudicate.
 5. **Fix loop** — Critical/Important findings only; Minor findings go to the
    ledger as deferred. Max 5 rounds, each round = one fix plus one *scoped*
@@ -462,7 +468,7 @@ Spawn independent sub-tasks in parallel when they touch disjoint files.
 After all sub-tasks, including any from a property hunt: one whole-branch review on the **Deep** tier over
 `$(git merge-base <base-branch> HEAD)..HEAD`, where `<base-branch>` is the branch
 this work targets (usually `main`). Hand it the ledger path and `invariants.md` along with the diff,
-have it confirm every confirmed invariant maps to a test, and tell it to triage the `minor (deferred)` and `parked` lines — which must be
+have it confirm every confirmed invariant is enforced as `invariants.md` says, and tell it to triage the `minor (deferred)` and `parked` lines — which must be
 fixed before merge, which stand. A roll-up nobody reads is a silent discard.
 
 If it returns findings, dispatch **one** fix agent with the complete list — not
@@ -471,6 +477,8 @@ contract. Its requirements are those findings, and its files are the files
 they cite within the branch diff. Then one scoped re-review of that fix diff. Adjudicate
 any residuals as above. Before deleting the run directory, make sure confirmed
 invariants that exist nowhere else were kept (user) or returned in your final
-report (subagent). Then delete `./agent-working/<task-slug>/`. If no other
-run is in flight, remove `./agent-working/` entirely — its `.gitignore` is
-invisible to `git status` and will otherwise accumulate unnoticed.
+report (subagent). Then delete `./agent-working/<task-slug>/`, and nothing else:
+other runs and skills (a property hunt's fault reports and `properties.patch`, a threat
+audit) keep artifacts there that may not have been adopted yet. Remove
+`./agent-working/` itself only when it holds nothing but its `.gitignore`, which is
+invisible to `git status` and would otherwise accumulate unnoticed.

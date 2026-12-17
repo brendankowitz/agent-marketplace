@@ -102,10 +102,10 @@ reset or written to, beyond `agent-working/`.
 From the repository top level (`git rev-parse --show-toplevel`):
 
 ```bash
-ID=$(date +%Y%m%d-%H%M%S)
-RUN="$PWD/agent-working/property-hunt/$ID"          # reports
-WT="${TMPDIR:-/tmp}/property-hunt-$ID"              # worktrees, outside the repository
-mkdir -p "$RUN/faults" "$RUN/candidates" "$WT" && printf '*\n' > agent-working/.gitignore
+WT=$(mktemp -d "${TMPDIR:-/tmp}/property-hunt-XXXXXX")   # worktrees, outside the repository
+ID=$(basename "$WT")                                       # unique even for runs started together
+RUN="$PWD/agent-working/property-hunt/$ID"                 # reports
+mkdir -p "$RUN/faults" "$RUN/candidates" && printf '*\n' > agent-working/.gitignore
 ```
 
 Resolve the commit to hunt without touching the checkout: `HEAD`; a branch; or for a PR,
@@ -130,10 +130,11 @@ the files copied, `BASE`, `$WT`, the level and the arguments in `$RUN/run.md`.
 
 **One worktree per concurrent agent.** Parallel builds of one project collide on `bin/` and
 `obj/`, and one agent's half-written test breaks another's compile. Give each hunter group
-`$WT/hunt-<group>` and each verifier `$WT/verify-<n>`, all created detached at `BASE`. At
+`$WT/hunt-<group>` and each verifier `$WT/verify-<n>`, all created detached at `$SETUP`
+(Step 3). At
 `quick` and `standard` a single hunter may use `$WT/base`, but **every verifier gets a fresh,
-clean worktree at `BASE`** (at `quick`, the parent too): it applies the hunter's patch
-(Step 5), which would conflict with tests already present.
+clean worktree at `$SETUP`** (Step 3; at `quick`, the parent too): it applies the hunter's
+patch (Step 5), which would conflict with tests already present.
 
 ### 1. Gather invariants
 
@@ -162,6 +163,15 @@ With `catalog`, remove this run's worktrees as in Step 6 (keeping `catalog.md` a
 
 ### 3. Hunt
 
+**Prepare the test project once, before any hunter starts.** Edits to shared files (adding
+the approved property-testing package, creating a new test project, a shared fixture) are
+made by the parent in `$WT/base` and committed there; record
+`SETUP=$(git -C "$WT/base" rev-parse HEAD)` in `run.md`. Hunter worktrees are created at
+`$SETUP`, not `$BASE`. Save `git -C "$WT/base" diff --binary "$BASE" "$SETUP"` as
+`$RUN/setup.patch`. With nothing to prepare, `SETUP` equals `BASE`. Hunters then only add new
+files, named for their group (`PropertiesGroupA*.cs`), so their patches never touch the same
+file; one that needs a shared change reports it instead of making it.
+
 Dispatch the hunter ([prompts/hunter.md](prompts/hunter.md)) with the catalog, its own
 worktree path, the run directory, its invariant group and its budget. It writes property tests in the
 worktree's existing test project (or a new one beside it, if the user allowed), runs them,
@@ -184,15 +194,15 @@ user wants it, describe what to run in a disposable sandbox they set up.
 
 ### 5. Verify
 
-Before verifying, save each hunter's tests as a patch against `BASE`, including new files:
+Before verifying, save each hunter's tests as a patch against `$SETUP`, including new files:
 
 ```bash
 git -C "$WT/<hunter-worktree>" add -A
-git -C "$WT/<hunter-worktree>" diff --cached --binary "$BASE" > "$RUN/hunt-<group>.patch"
+git -C "$WT/<hunter-worktree>" diff --cached --binary "$SETUP" > "$RUN/hunt-<group>.patch"
 ```
 
 Dispatch the verifier ([prompts/verifier.md](prompts/verifier.md)) with its own worktree at
-`BASE` and the patch to apply: one verifier for all candidates at `standard`, one per
+`$SETUP` and the patch to apply: one verifier for all candidates at `standard`, one per
 candidate at `deep`. At `quick`, the parent applies the same checks
 and the report says verification was not independent. Each candidate gets one verdict:
 
@@ -217,7 +227,7 @@ Keep the raw `hunt-<group>.patch` files as evidence. Build the **adoptable**
 that held, and properties whose failures are `confirmed` faults (these fail until the fault
 is fixed, which is their point). Leave out tests for properties judged `property_wrong`,
 `unreachable_input` or `flaky`, and those still `needs_validation` or unconfirmed: apply the
-hunter patches in order to a fresh worktree at `BASE`, delete those tests (and any helpers
+hunter patches in order to a fresh worktree at `$SETUP`, delete those tests (and any helpers
 only they use), check that it builds, then `git add -A && git diff --cached --binary "$BASE"`.
 List what was left out, and why, in the report. The user adopts the patch by applying it to
 a checkout of `BASE`'s source commit. Then write `$RUN/report.md`:
