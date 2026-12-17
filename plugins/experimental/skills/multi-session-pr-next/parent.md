@@ -93,7 +93,8 @@ not a late recruit's starting commit or the current integration head.
    (see `implement-task-next`'s Invariant Readiness), run the invariant
    analysis once and put the proposals to the human in one `ask_user`.
    Write the confirmed set to `./agent-working/multi-session-<N>/invariants.md`
-   and pass each child the part its assignment covers, inline, in its kickoff's
+   (keeping each invariant's **Verified by**) and pass each child the part its
+   assignment covers, inline, in its kickoff's
    `Invariants:` slot.
 2. Create the ledger at `./agent-working/multi-session-<N>/ledger.md` in your
    worktree, and write `*` to `./agent-working/.gitignore`. The ledger's first line is

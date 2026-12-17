@@ -85,7 +85,7 @@ You own: [paths, or "none: review-only"]. Send the parent CHANGE before touching
 
 Decided: [interfaces, out-of-scope items, the human's decisions]
 Acceptance: [criteria this assignment covers and expected evidence]
-Invariants: [the confirmed invariants this assignment must hold, inline, with who confirmed them | n/a: reason]
+Invariants: [the confirmed invariants this assignment must hold, inline: ID, sentence, verified by (property test | example test | type or schema | review only), who confirmed | n/a: reason]
 Your tests: [test projects or filters to run before each READY]
 Stack: [agreed stages, tools and runner model column applicable to this assignment; required or optional; integration or FINAL gate]
 Local resources: [distinct port / database / temp names, or "none"]

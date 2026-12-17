@@ -15,8 +15,9 @@ so it must stand alone.
 <the shrunk input or operation sequence, exactly as the library reported it>
 
 ## Reproduce
-In a clean checkout or worktree at `<commit>` (plus the user's uncommitted changes, if the
-run included them), apply `properties.patch` with `git apply`, then run:
+In a clean checkout or worktree at `<commit>`, apply the run's `uncommitted.patch` (if it is
+not empty; it holds the user's uncommitted changes the hunt included), then
+`properties.patch`, each with `git apply`, then run:
 <the exact command, including the seed>
 Test: `<path>::<name>`
 

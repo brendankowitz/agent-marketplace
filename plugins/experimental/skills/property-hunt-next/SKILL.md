@@ -120,6 +120,7 @@ git diff --binary HEAD | git -C "$WT/base" apply --index
 #   mkdir -p "$WT/base/$(dirname <file>)" && cp <file> "$WT/base/<file>" && git -C "$WT/base" add <file>
 git -C "$WT/base" commit -q --allow-empty -m "property-hunt: user's uncommitted changes"
 BASE=$(git -C "$WT/base" rev-parse HEAD)
+git -C "$WT/base" diff --binary <commit> "$BASE" > "$RUN/uncommitted.patch"   # empty if none
 ```
 
 `git diff` leaves out untracked files, and an edited file that references a new, untracked
@@ -230,7 +231,7 @@ is fixed, which is their point). Leave out tests for properties judged `property
 hunter patches in order to a fresh worktree at `$SETUP`, delete those tests (and any helpers
 only they use), check that it builds, then `git add -A && git diff --cached --binary "$BASE"`.
 List what was left out, and why, in the report. The user adopts the patch by applying it to
-a checkout of `BASE`'s source commit. Then write `$RUN/report.md`:
+a checkout of the hunted commit after `uncommitted.patch` (when not empty). Then write `$RUN/report.md`:
 
 ```markdown
 # Property Hunt: <target> @ <commit7>
