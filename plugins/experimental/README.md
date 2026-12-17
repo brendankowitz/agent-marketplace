@@ -65,7 +65,9 @@ this staging area. When an experiment is ready:
    - `.github/plugin/marketplace.json`
    - `.claude-plugin/marketplace.json`
 6. Remove the skill's row from the "Currently in flight" table above.
-7. Update the root `README.md` plugin table — both the target plugin's row and
+7. Search `plugins/` and `docs/` for `<skill>-next` and update references in other
+   skills and docs to the promoted name.
+8. Update the root `README.md` plugin table — both the target plugin's row and
    the `experimental` row, if either enumerates contents.
 
 If an experiment is abandoned, delete it and remove its row from the table. An

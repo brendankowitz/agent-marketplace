@@ -80,6 +80,6 @@ Use kebab-case for investigation topics: `eager-loading`, `strategy-pattern`, `c
 ## Why invariants
 
 Invariants are the part of correctness a model cannot infer reliably: they are domain
-decisions. Written here, they flow into the ADR, the implementer's brief and the reviewer's
-checklist (`implement-task-next`), and they are what property-based tests are generated
-from (`property-hunt-next`).
+decisions. Written here, they flow into the ADR and from there into implementation and
+review: each confirmed invariant should end up with a test that fails if it breaks, and
+they are what property-based tests are generated from.

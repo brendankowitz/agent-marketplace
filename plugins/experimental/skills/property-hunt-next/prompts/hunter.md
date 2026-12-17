@@ -6,7 +6,8 @@ you do not fix and you do not judge.
 ## Inputs
 
 - `catalog.md` and the group you own.
-- The worktree path (your only writable source tree) and the run directory.
+- Your worktree path (your only writable source tree, used by no other agent) and the run
+  directory.
 - Your budget: hunting rounds per property.
 - Whether this is a fault-injection pass, and which faults.
 

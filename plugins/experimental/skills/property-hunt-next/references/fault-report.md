@@ -15,8 +15,10 @@ so it must stand alone.
 <the shrunk input or operation sequence, exactly as the library reported it>
 
 ## Reproduce
+In a clean checkout or worktree at `<commit>` (plus the user's uncommitted changes, if the
+run included them), apply `properties.patch` with `git apply`, then run:
 <the exact command, including the seed>
-Test: `<path>::<name>` (in `properties.patch`)
+Test: `<path>::<name>`
 
 ## What happens
 <observed behavior, and what a user or caller experiences>
