@@ -20,9 +20,12 @@ worktree to probe a candidate; delete it before you finish.
 1. **Replay.** Run the replay command from the candidate's seed, twice. If it does not fail
    the same way both times, the verdict is `flaky`; name the suspected source (time,
    ordering, shared state, environment).
-2. **Faithful property.** Compare the property with the invariant's sentence. Is the
-   property stronger, narrower or different than the rule? (Example: the invariant says "at
-   most once", the property asserts "exactly once".) If so: `property_wrong`, quoting both.
+2. **Faithful property.** Check that the property's assertion follows from the invariant
+   over the inputs it generates. A property that asserts more than the rule, or something
+   else, is `property_wrong`, quoting both (example: the invariant says "at most once", the
+   property asserts "exactly once"). A **narrower input domain is fine**: if the invariant
+   covers every retry sequence, a violation found among two-request sequences still breaks
+   it, and the cataloguer may split one invariant into several properties.
 3. **Reachable input.** Trace the counterexample back to the boundary the invariant is
    stated for. Would validation, types, the schema, a database constraint or the caller
    reject it before it reached this code? Cite `path:line`. If it cannot arrive:

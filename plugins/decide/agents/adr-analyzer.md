@@ -55,7 +55,7 @@ When analyzing ADR documents, you will:
 - Note optional features (MAY, OPTIONAL)
 - Extract technical specifications (versions, configurations, patterns)
 - Identify success criteria and acceptance tests
-- Extract the Invariants table: each invariant becomes an acceptance criterion that names the test that must enforce it
+- Extract the Invariants table: each `confirmed` invariant becomes an acceptance criterion that names the test that must enforce it; return `proposed` ones as open domain questions, not requirements
 
 ### Phase 3: Task Breakdown
 For each requirement, create:

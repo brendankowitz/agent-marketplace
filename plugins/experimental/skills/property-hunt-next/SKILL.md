@@ -116,12 +116,17 @@ Resolve the commit to hunt without touching the checkout: `HEAD`; a branch; or f
 git worktree add --detach "$WT/base" <commit>
 # only if the user asked to include uncommitted changes:
 git diff --binary HEAD | git -C "$WT/base" apply --index
+# plus the untracked files the user selected (see below), copied path for path:
+#   mkdir -p "$WT/base/$(dirname <file>)" && cp <file> "$WT/base/<file>" && git -C "$WT/base" add <file>
 git -C "$WT/base" commit -q --allow-empty -m "property-hunt: user's uncommitted changes"
 BASE=$(git -C "$WT/base" rev-parse HEAD)
 ```
 
-Untracked files are not in `git diff`; if the user's change depends on them, say so in the
-report. Record the commit, `BASE`, `$WT`, the level and the arguments in `$RUN/run.md`.
+`git diff` leaves out untracked files, and an edited file that references a new, untracked
+one would not build without it. List them with `git ls-files --others --exclude-standard`
+and ask the user which belong to the change; never copy them all, since that list can hold
+local settings or secrets. Unattended, copy none and record the omission. Record the commit,
+the files copied, `BASE`, `$WT`, the level and the arguments in `$RUN/run.md`.
 
 **One worktree per concurrent agent.** Parallel builds of one project collide on `bin/` and
 `obj/`, and one agent's half-written test breaks another's compile. Give each hunter group
