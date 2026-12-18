@@ -17,13 +17,13 @@
     {
       "name": "discover",
       "description": "Start a feature right: create feature areas and run structured investigations with explicit accept/reject outcomes before committing to an approach.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "./plugins/discover"
     },
     {
       "name": "decide",
       "description": "Architecture Decision Records: analyze, draft, and accept ADRs. Includes the adr-analyzer agent plus create-adr and accept-adr skills.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "./plugins/decide"
     },
     {
@@ -47,7 +47,7 @@
     {
       "name": "experimental",
       "description": "Staging area for in-development agents and skills. Contents are unstable and change without notice; skills carry a -next suffix so they can run alongside their stable counterparts.",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "source": "./plugins/experimental"
     }
   ]

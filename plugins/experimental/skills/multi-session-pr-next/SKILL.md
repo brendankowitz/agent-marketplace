@@ -120,6 +120,10 @@ The kickoff prompts are in [kickoff-prompt.md](kickoff-prompt.md).
   Record the assigned sync SHA as the runner's full-review base. Its Final
   Review uses `<sync-sha>..HEAD`, not an inferred target such as `main`: review
   the child's unintegrated changes, not imported collaborators' changes.
+- **Invariants come from the parent.** Pass the parent's confirmed invariants to
+  `implement-task-next` as confirmed. When its invariant readiness check reports
+  `NEEDS_CONTEXT invariants`, send `BLOCKED(invariants)` with its proposal path and
+  questions; never confirm the proposal yourself.
 - **Use the `Stack:` line in your kickoff** for the stages it names. Where a
   stack skill's step conflicts with this protocol (unauthorized publication,
   `ask_user`, its own

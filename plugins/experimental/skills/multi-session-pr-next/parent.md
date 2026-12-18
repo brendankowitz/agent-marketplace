@@ -87,6 +87,15 @@ not a late recruit's starting commit or the current integration head.
    limits, and the authority grant (§2c). Ask about missing mode, target or
    acceptance information when it changes the outcome; never infer permission
    from silence.
+   Resolve the kickoff's `Invariants:` line before staffing: a path or list
+   the human confirmed is used as given; `none: reason` is recorded as `n/a`;
+   for `analyse and ask me`, or a missing line on work that changes behavior
+   (see `implement-task-next`'s Invariant Readiness), run the invariant
+   analysis once and put the proposals to the human in one `ask_user`.
+   Write the confirmed set to `./agent-working/multi-session-<N>/invariants.md`
+   (keeping each invariant's **Verified by**) and pass each child the part its
+   assignment covers, inline, in its kickoff's
+   `Invariants:` slot.
 2. Create the ledger at `./agent-working/multi-session-<N>/ledger.md` in your
    worktree, and write `*` to `./agent-working/.gitignore`. The ledger's first line is
    `Protocol: <abs path of SKILL.md> and <abs path of parent.md>. After a compaction, or if unsure you hold both in full, read both by range until their last lines, "End of SKILL.md." and "End of parent protocol.", then this whole ledger by range until its last line, "End of ledger.", before any reply or dispatch, even a status answer; this ledger alone is not enough.`,
@@ -596,6 +605,11 @@ and error retries only to active children, or to an outstanding release.
   Route independent work first, then `ask_user` once with the decision needed,
   your recommendation, alternatives, consequences and what can still proceed.
   The parent pauses while waiting; silence is not approval.
+- **`BLOCKED(invariants)` is a domain question.** Answer from the kickoff's
+  `Invariants:` line, an ADR or the issue when they settle it, and record the
+  source. Otherwise the invariants are the human's call: batch every child's
+  open invariant questions into one `ask_user` with the proposals attached.
+  Never confirm a child's proposal on inference alone.
 - **Time pressure.** Report the state and an honest ETA. The gates don't loosen.
   Only the human can authorize a named exception, such as integrating X
   without Y's review. Record the exception verbatim in the ledger.

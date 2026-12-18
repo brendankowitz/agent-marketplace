@@ -45,6 +45,7 @@ Outcome: [observable result].
 Repository and target branch: [owner/repo, verified target branch].
 Boundaries: [non-goals, priorities, and limits not in the issue].
 Completion evidence: [observable acceptance checks on the final PR or target].
+Invariants: [ADR or file path, or the rules themselves, each confirmed by you | none: reason | analyse and ask me].
 Own staffing, review routing and engineering decisions within those bounds.
 Use at most [4] concurrent children.
 Stack: [ask me once at startup | use the recommended stack | overrides: ...] (§2b);
@@ -84,6 +85,7 @@ You own: [paths, or "none: review-only"]. Send the parent CHANGE before touching
 
 Decided: [interfaces, out-of-scope items, the human's decisions]
 Acceptance: [criteria this assignment covers and expected evidence]
+Invariants: [the confirmed invariants this assignment must hold, inline: ID, sentence, verified by (property test | example test | type or schema | review only), who confirmed | n/a: reason]
 Your tests: [test projects or filters to run before each READY]
 Stack: [agreed stages, tools and runner model column applicable to this assignment; required or optional; integration or FINAL gate]
 Local resources: [distinct port / database / temp names, or "none"]

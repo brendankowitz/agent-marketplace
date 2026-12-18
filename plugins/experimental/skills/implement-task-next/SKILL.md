@@ -4,7 +4,8 @@ description: >
   Implement tasks using appropriate coding agents with continuous build verification.
   Use when user provides a task to implement.
   Delegates to the levelled coding agents by tier, tracks progress in a
-  compaction-proof ledger, and runs a bounded implement-build-test-review-fix loop.
+  compaction-proof ledger, checks it has confirmed invariants before coding,
+  and runs a bounded implement-build-test-review-fix loop.
 ---
 
 > **Experimental.** This is the in-development successor to `implement-task`. It may
@@ -59,9 +60,11 @@ tell you which model column the run committed to:
 # ledger — task: <task description or plan file path>
 # models: copilot-recommended (default)
 # resolved: fast=<luna-id>, standard=<sonnet-id>, deep=<opus-id>, principal=<astra-id>, reader=<luna-id>
+# invariants: confirmed — docs/features/payments/adr-2612-retry.md (INV-1..INV-3)
 ```
 
-See [Model Selection](#model-selection) for what goes on the `models:` line.
+See [Model Selection](#model-selection) for what goes on the `models:` line and
+[Invariant Readiness](#invariant-readiness) for the `invariants:` line.
 
 Then append one line per state transition, in this grammar:
 
@@ -94,6 +97,10 @@ lines in order and resume from its **last** line:
 | `fix round R/5` | mid-loop | resume at round R+1; at `R = 5` the cap is spent — go straight to adjudication |
 | `started` | dispatched, outcome unknown | diff `base..HEAD`; empty → re-dispatch, non-empty → resume at review |
 | `minor (deferred)` / `parked` | annotation only, never terminal | keep reading backwards for the real state, and treat it as `started` if none follows |
+
+The invariant gate is run-level, not per task: if the last `# invariants:` header line is
+`pending`, check whether the answer has arrived; until it has, dispatch no sub-task the gap
+touches (see [Invariant Readiness](#invariant-readiness)).
 
 Only `complete` and `BLOCKED` end a task. A ledger whose identity line names a
 different task, or a sibling directory, belongs to another run — leave it alone
@@ -231,9 +238,142 @@ whole-branch review is always Deep.
 `review:well-architected-agent` for architectural risk. Both live in other
 plugins, so neither is guaranteed present. If neither is available, dispatch a
 general-purpose subagent at the tier above and give it the review brief
-explicitly: the diff, the task's requirements, and an instruction to return a
-spec-compliance verdict and a quality verdict separately. Never let the
+explicitly: the diff, the task's requirements, the invariants, and an instruction
+to return spec-compliance, quality and invariant verdicts separately. Never let the
 implementer review its own work.
+
+## Invariant Readiness
+
+Tests written from the code check what the code does, not what it must do. Invariants are
+the rules that must always hold ("a payment is captured at most once per order"); they are
+domain decisions, and a model guessing them is the weakest link in the loop. So before the
+first implementation dispatch, check that the run has the invariants it needs. This is a
+gate, not a formality: an empty or vague list is a finding.
+
+### 1. Gather
+
+Look, in order, for invariants that cover the task:
+
+1. The brief or plan you were given, including anything the dispatcher passed.
+2. The ADR the task implements: the `## Invariants` table in
+   `docs/features/<feature>/adr-*.md` or `docs/adr/`.
+3. The feature's investigations (`docs/features/<feature>/investigations/`).
+4. An `## Invariants` section in `AGENTS.md`, `CLAUDE.md` or
+   `.github/copilot-instructions.md`.
+5. The issue's or PR's acceptance criteria. These are not invariants, but they often imply
+   them; treat what you derive from them as `proposed`.
+
+Use `build:bulk-reader` for this when the sources are large.
+
+### 2. Decide whether the task needs them
+
+Invariants are **required** when the task changes behavior that involves money, quantities
+or balances, identity or permissions, state transitions, persistence or data integrity,
+concurrency or retries, parsing or serialization, or a public API contract.
+
+They are **not required** for documentation, configuration, build or dependency fixes,
+test-only changes, and mechanical refactors that keep behavior. For a refactor, the
+invariant is "observable behavior is unchanged", and the existing tests are its check:
+record that, and require them to pass before and after.
+
+### 3. Judge sufficiency
+
+The run has what it needs when every behavior the task changes is covered by at least one
+invariant that is:
+
+- **About behavior**, not implementation ("never charges twice", not "uses a lock").
+- **Checkable**: a test could fail if it broke. "The service is robust" is not.
+- **Confirmed**: marked `confirmed` in an ADR or investigation, stated by the user, or
+  passed to you as confirmed by whoever dispatched you. Your own inference is `proposed`
+  until one of those confirms it.
+- **Consistent**: no two contradict, and none contradicts the plan.
+
+If they suffice, write them to `./agent-working/<task-slug>/invariants.md` (ID, sentence,
+source, **verified by**, and the sub-tasks they apply to), add the header line, and continue.
+**Verified by** comes from the ADR's column when there is one: `property test`,
+`example test`, `type or schema`, or `review only`. Invariants from other sources default to
+a test.
+
+The `# invariants:` header line takes one of four forms. Each change of state **appends** a
+new line; the last one wins, as with `# models:`.
+
+```
+# invariants: confirmed — <source path | user | dispatcher: <who>> (INV-1..INV-n)
+# invariants: waived — <who>: <their words>
+# invariants: n/a — <reason, e.g. docs-only change>
+# invariants: pending — <the gap, in one line>; touches tasks <N, M | all>
+```
+
+### 4. Close the gap
+
+If anything is missing, vague, unconfirmed or contradictory, append
+`# invariants: pending — ...` to the ledger first, so a compaction cannot lose the gate. Then
+run the **invariant analysis**: dispatch `build:coding-agent` (Standard), or
+`build:complex-coding-agent` (Deep) when the task touches money, security, concurrency or data
+integrity, with the task, the sources found, and these instructions. It writes one scratch
+file and edits nothing else; `build:bulk-reader` is not for this, because drafting
+invariants is judgment.
+
+> Read the code and docs the task touches. List the rules that must always hold for this
+> behavior to be correct, one sentence each, about observable behavior and checkable by a
+> test. Prefer domain rules over technical ones. For each, cite the evidence (`path:line`,
+> spec or doc) and say what would break if it did not hold. List what you could not decide
+> as questions. Do not edit any file except this one. Write the result to
+> `./agent-working/<task-slug>/invariants-proposed.md`, every invariant marked `proposed`.
+
+What happens next depends on who started you.
+
+**Started by the user**, who can answer you: show the proposed list and the open questions,
+and ask once to confirm, edit or strike. Do not dispatch implementers for the sub-tasks the
+gap touches until they answer; sub-tasks it does not touch may proceed. Append the outcome:
+`confirmed — user`, or `waived — user: <their words>` if they choose to go ahead without.
+Confirmed invariants live only in scratch until someone keeps them: offer to add them to the
+ADR's Invariants table, or to the instruction file if there is no ADR.
+
+**Started as a subagent**, by another agent, a parent session, an orchestration skill or a
+scheduled run, or anywhere you cannot ask the user directly: do not confirm your own
+proposal and do not start implementing. With the proposal written and the `pending` line in
+the ledger, end your turn reporting `NEEDS_CONTEXT` to your dispatcher:
+
+```
+NEEDS_CONTEXT invariants
+Gap: <what is missing, vague, unconfirmed or contradictory>
+Proposal: ./agent-working/<task-slug>/invariants-proposed.md
+Questions: <the decisions only the domain owner can make>
+Ask: confirm, edit or strike each; or waive with a reason and who decided.
+```
+
+Under `multi-session-pr-next` this is the child's `BLOCKED(invariants)` message to the parent.
+Resume when the dispatcher answers, appending `confirmed — dispatcher: <who confirmed>` or
+`waived — <who>: <reason>`. If you cannot tell
+whether a person is available to answer you, treat yourself as a subagent.
+
+**On either path, write the outcome before any dispatch it unblocks.** Rewrite
+`./agent-working/<task-slug>/invariants.md` with the final set, edits included, each with
+its ID, sentence, source (`user`, `dispatcher: <who>`, or the document) and the sub-tasks it
+applies to; drop struck proposals. For a waiver, the file records who waived, their words,
+and the sub-tasks that proceed without invariants. Implementers and reviewers read this file,
+so it must exist and match the last `# invariants:` line.
+
+### 5. Use them
+
+- **Implementer brief:** the invariants in scope, by ID, and the path to `invariants.md`.
+  Each one verified by a test gets a test that would fail if it broke; one verified by
+  `type or schema` gets that type or constraint, and one verified by `review only` gets
+  nothing extra beyond the reviewer's check. When a tested invariant quantifies over inputs
+  or sequences ("for any", "at most once", "never"), prefer a property-based test using the
+  library the test project already references (FsCheck, CsCheck, Hegel, Hypothesis,
+  fast-check and so on). Adding a new test dependency is the plan's or the user's call: without
+  that permission, write example tests over boundary inputs and report
+  `property test recommended for INV-n`. The report maps each invariant ID to its tests.
+- **Reviewer:** adds an invariant verdict (see step 4 of the loop).
+- **Deeper hunting (optional):** for high-risk invariants, and when `property-hunt-next` is
+  installed, offer to run it at `quick` level on the branch after the last sub-task and
+  **before** the Final Review, passing `invariants.md`. It writes fault reports without
+  fixing anything; each confirmed fault becomes a new sub-task, with the fault file as its
+  brief and its failing property as the regression test, so the fixes go through the loop
+  and the Final Review. Started as a subagent, do not run it unasked: report the offer to
+  your dispatcher.
 
 ## Iteration Loop
 
@@ -243,7 +383,8 @@ the ledger is the only place it survives.
 
 1. **Implement** — dispatch one implementer (never two in parallel on the same
    files). Give it: where the task fits, its requirements, interfaces from
-   earlier tasks it can't know, and your resolution of any ambiguity. Require it
+   earlier tasks it can't know, your resolution of any ambiguity, and the invariants
+   in scope with the path to `invariants.md`. Require it
    to end its report with exactly one status line — `DONE`,
    `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, or `BLOCKED`. The agents do not emit
    these on their own; you get the contract only by asking for it in the
@@ -271,7 +412,8 @@ the ledger is the only place it survives.
    sub-tasks with their own ledger lines. Implementation parallelism belongs
    to the coordinator; read-only context gathering is available to both.
 2. **Build & Test** — the implementer runs the tests covering its change and
-   reports the command and its output.
+   reports the command and its output, plus the invariant-to-test map
+   (`INV-2 → OrderTests.Capture_is_idempotent_for_any_retry_sequence`).
 
    **Mutation check (optional, .NET).** When a sub-task adds or changes tests
    for meaningful logic in C# code, and the `mutation-coverage-next` skill is
@@ -296,8 +438,12 @@ the ledger is the only place it survives.
    - **BLOCKED** → change something: more context, higher tier, or smaller
      pieces. Never force the same model to retry unchanged.
 4. **Review** — dispatch a reviewer with the `BASE..HEAD` diff written to
-   `./agent-working/<task-slug>/task-<N>-review.diff`. It must return both a
-   spec-compliance verdict and a quality verdict. Don't pre-judge findings
+   `./agent-working/<task-slug>/task-<N>-review.diff` and the path to
+   `invariants.md`. It must return a spec-compliance verdict, a quality verdict, and
+   an invariant verdict: each in-scope invariant is enforced the way `invariants.md`
+   says (a test that would fail if it broke, or the named type or schema constraint),
+   and nothing in the diff violates one, `review only` ones included. A missing or
+   toothless enforcement is Important. Don't pre-judge findings
    ("don't flag X") — let it raise them and adjudicate.
 5. **Fix loop** — Critical/Important findings only; Minor findings go to the
    ledger as deferred. Max 5 rounds, each round = one fix plus one *scoped*
@@ -319,16 +465,20 @@ Spawn independent sub-tasks in parallel when they touch disjoint files.
 
 ## Final Review
 
-After all sub-tasks: one whole-branch review on the **Deep** tier over
+After all sub-tasks, including any from a property hunt: one whole-branch review on the **Deep** tier over
 `$(git merge-base <base-branch> HEAD)..HEAD`, where `<base-branch>` is the branch
-this work targets (usually `main`). Hand it the ledger path along with the diff
-and tell it to triage the `minor (deferred)` and `parked` lines — which must be
+this work targets (usually `main`). Hand it the ledger path and `invariants.md` along with the diff,
+have it confirm every confirmed invariant is enforced as `invariants.md` says, and tell it to triage the `minor (deferred)` and `parked` lines — which must be
 fixed before merge, which stand. A roll-up nobody reads is a silent discard.
 
 If it returns findings, dispatch **one** fix agent with the complete list — not
 one fixer per finding — with the Iteration Loop's ownership and reading
 contract. Its requirements are those findings, and its files are the files
 they cite within the branch diff. Then one scoped re-review of that fix diff. Adjudicate
-any residuals as above, then delete `./agent-working/<task-slug>/`. If no other
-run is in flight, remove `./agent-working/` entirely — its `.gitignore` is
-invisible to `git status` and will otherwise accumulate unnoticed.
+any residuals as above. Before deleting the run directory, make sure confirmed
+invariants that exist nowhere else were kept (user) or returned in your final
+report (subagent). Then delete `./agent-working/<task-slug>/`, and nothing else:
+other runs and skills (a property hunt's fault reports and `properties.patch`, a threat
+audit) keep artifacts there that may not have been adopted yet. Remove
+`./agent-working/` itself only when it holds nothing but its `.gitignore`, which is
+invisible to `git status` and would otherwise accumulate unnoticed.

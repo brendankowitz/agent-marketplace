@@ -1,7 +1,7 @@
 {
   "name": "decide",
   "description": "Architecture Decision Records: analyze, draft, and accept ADRs. Includes the adr-analyzer agent plus create-adr and accept-adr skills.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "Brendan Kowitz",
     "url": "https://github.com/brendankowitz"
